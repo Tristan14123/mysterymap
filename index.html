@@ -421,8 +421,8 @@ pre { margin: 0; padding: 12px; border-radius: 14px; background: var(--ground); 
 <script>
 /* ================= Configuration classement mondial ================= */
 // Renseigner ces deux valeurs après création du projet Supabase. Laisser les valeurs par défaut pour rester en mode local.
-const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://sjhkybznkgezptyvtrpc.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_qozRJl79H1PevqguN7YxVQ_QUE1VVfN';
 let cloudClient = null, cloudUserId = null, cloudReady = false, cloudInitPromise = null;
 function cloudConfigured(){return SUPABASE_URL.includes('.supabase.co') && !SUPABASE_URL.includes('YOUR-PROJECT') && SUPABASE_ANON_KEY.length > 30 && !SUPABASE_ANON_KEY.includes('YOUR_');}
 function initCloud(){
