@@ -798,7 +798,7 @@ const THEMES_EU = [
 const COUNTRIES = {
   fr: { label: 'France', file: 'depts.json', viewBox: '90 -7125 1165 1085', scalebar: true, dotStroke: 4.2, themes: THEMES_FR, aria: 'Carte thématique des départements métropolitains' },
   us: { label: 'États-Unis', file: 'states.json', viewBox: '-70 5 1040 610', scalebar: false, dotStroke: 3.3, themes: THEMES_US, aria: 'Carte thématique des États américains' },
-  eu: { label: 'Europe', file: 'https://raw.githubusercontent.com/datasets/geo-countries/main/data/countries.geojson', viewBox: '-25 -73 82 42', scalebar: false, dotStroke: 0.32, themes: THEMES_EU, aria: 'Carte thématique des pays européens', transform: 'europe' }
+  eu: { label: 'Europe', file: 'https://raw.githubusercontent.com/datasets/geo-countries/main/data/countries.geojson', viewBox: '0 0 984 456', scalebar: false, dotStroke: 3.3, themes: THEMES_EU, aria: 'Carte thématique des pays européens', transform: 'europe' }
 };
 let CC = 'fr';
 let THEMES = THEMES_FR;
@@ -1200,8 +1200,10 @@ function europeFeaturesToUnits(fc){
         for (const q of ring){
           const lon=q[0], lat=q[1];
           if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
-          pts.push([lon, -lat]); x0=Math.min(x0,lon); x1=Math.max(x1,lon);
-          y0=Math.min(y0,-lat); y1=Math.max(y1,-lat); sx+=lon; sy+=lat; n++;
+          const x = (lon + 25) * 12;
+          const y = (72 - lat) * 12;
+          pts.push([x, y]); x0=Math.min(x0,x); x1=Math.max(x1,x);
+          y0=Math.min(y0,y); y1=Math.max(y1,y); sx+=lon; sy+=lat; n++;
         }
         if (pts.length >= 4) rings.push(pts);
       }
@@ -1210,7 +1212,7 @@ function europeFeaturesToUnits(fc){
     if (!p.length || !n) continue;
     const name = props.name || props.ADMIN || code;
     const lat = sy/n, lon = sx/n;
-    const area = Math.max(30, (x1-x0)*(y1-y0)*Math.cos(lat*Math.PI/180)*100);
+    const area = Math.max(30, (x1-x0)*(y1-y0)*Math.cos(lat*Math.PI/180));
     out.push({c:code,n:name,lon,lat,a:area,p});
   }
   return out;
