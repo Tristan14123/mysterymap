@@ -1,8 +1,8 @@
-# 🗺️ MysteryMap
+ <img width="180" height="180" alt="image" src="https://github.com/user-attachments/assets/8a1bfbfd-bedc-46a5-b5c6-d3f9053c3888" /> # MysteryMap
 
 [🇫🇷 Version Française](#-version-française) | [🇬🇧 English Version](#-english-version)
 
-<img width="180" height="180" alt="image" src="https://github.com/user-attachments/assets/8a1bfbfd-bedc-46a5-b5c6-d3f9053c3888" />
+
 
 
 ---
