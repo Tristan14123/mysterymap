@@ -375,7 +375,7 @@ pre { margin: 0; padding: 12px; border-radius: 14px; background: var(--ground); 
       <div class="profile-grid" aria-live="polite">
         <div class="profile-stat"><b id="stat-games">0</b><span>Parties</span></div>
         <div class="profile-stat"><b id="stat-best">0</b><span>Meilleur score</span></div>
-        <div class="profile-stat"><b id="stat-achievements">0/6</b><span>Succès</span></div>
+        <div class="profile-stat"><b id="stat-achievements">0/20</b><span>Succès</span></div>
       </div>
       <section>
         <h4 style="margin:0 0 9px">Mes succès</h4>
@@ -421,8 +421,8 @@ pre { margin: 0; padding: 12px; border-radius: 14px; background: var(--ground); 
 <script>
 /* ================= Configuration classement mondial ================= */
 // Renseigner ces deux valeurs après création du projet Supabase. Laisser les valeurs par défaut pour rester en mode local.
-const SUPABASE_URL = 'https://sjhkybznkgezptyvtrpc.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_qozRJl79H1PevqguN7YxVQ_QUE1VVfN';
+const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
 let cloudClient = null, cloudUserId = null, cloudReady = false, cloudInitPromise = null;
 function cloudConfigured(){return SUPABASE_URL.includes('.supabase.co') && !SUPABASE_URL.includes('YOUR-PROJECT') && SUPABASE_ANON_KEY.length > 30 && !SUPABASE_ANON_KEY.includes('YOUR_');}
 function initCloud(){
@@ -1003,11 +1003,29 @@ const ACHIEVEMENTS = [
   { id:'regular', icon:'🔥', name:'Régulier', desc:'Jouer 7 jours consécutifs.', test:p=>p.bestDailyStreak>=7 },
   { id:'expert', icon:'🧠', name:'Cartographe expert', desc:'Faire un sans-faute en mode expert.', test:p=>p.expertPerfect>=1 },
   { id:'geographer', icon:'🧭', name:'Géographe', desc:'Réussir 10 manches sans utiliser d’indice.', test:p=>p.noHintCorrect>=10 },
-  { id:'perfect', icon:'💎', name:'Perfectionniste', desc:'Réussir 5 manches sans erreur et sans indice.', test:p=>p.perfectRounds>=5 }
+  { id:'perfect', icon:'💎', name:'Perfectionniste', desc:'Réussir 5 manches sans erreur et sans indice.', test:p=>p.perfectRounds>=5 },
+  { id:'regular10', icon:'📚', name:'Habitué', desc:'Terminer 10 parties.', test:p=>p.games>=10 },
+  { id:'marathon', icon:'🏃', name:'Marathonien', desc:'Terminer 25 parties.', test:p=>p.games>=25 },
+  { id:'daily5', icon:'📅', name:'Rendez-vous quotidien', desc:'Terminer 5 défis quotidiens.', test:p=>p.dailyGames>=5 },
+  { id:'free10', icon:'🎲', name:'Joueur libre', desc:'Terminer 10 parties libres.', test:p=>p.freeGames>=10 },
+  { id:'hintless', icon:'🕵️', name:'Sans filet', desc:'Terminer une partie sans demander d’indice.', test:p=>p.hintlessGames>=1 },
+  { id:'perfect3', icon:'🌟', name:'Partie parfaite', desc:'Réussir 3 parties complètes sans erreur et sans indice.', test:p=>p.perfectGames>=3 },
+  { id:'correct50', icon:'🏅', name:'Bonne intuition', desc:'Trouver 50 bonnes réponses.', test:p=>p.correctAnswers>=50 },
+  { id:'hint25', icon:'💡', name:'Curieux', desc:'Utiliser 25 indices au total.', test:p=>p.totalHints>=25 },
+  { id:'expert10', icon:'🎓', name:'Expert assidu', desc:'Terminer 10 parties en mode expert.', test:p=>p.expertGames>=10 },
+  { id:'bilingual', icon:'🌍', name:'Cartographe international', desc:'Jouer sur les deux pays disponibles.', test:p=>p.countries.includes('fr')&&p.countries.includes('us') },
+  { id:'bothmodes', icon:'🎨', name:'Double lecture', desc:'Jouer au moins une manche en choroplèthe et une en points.', test:p=>p.modes.includes('choro')&&p.modes.includes('dots') },
+  { id:'dot10', icon:'🔵', name:'Maître des points', desc:'Réussir 10 manches affichées en densité de points.', test:p=>p.dotCorrect>=10 },
+  { id:'elite', icon:'👑', name:'Score d’élite', desc:'Atteindre au moins 90 % des points sur une partie.', test:p=>p.bestPercent>=.9 },
+  { id:'streak5', icon:'⚡', name:'Enchaînement parfait', desc:'Réussir les 5 manches d’une partie.', test:p=>p.bestStreak>=5 }
 ];
 function readProgress(){
-  try { return Object.assign({games:0,best:0,themes:[],expertPerfect:0,noHintCorrect:0,perfectRounds:0,days:[],bestDailyStreak:0,unlocked:[],records:[]}, JSON.parse(store(PROGRESS_KEY)||'{}')); }
-  catch(e){ return {games:0,best:0,themes:[],expertPerfect:0,noHintCorrect:0,perfectRounds:0,days:[],bestDailyStreak:0,unlocked:[],records:[]}; }
+  const defaults={games:0,best:0,themes:[],expertPerfect:0,noHintCorrect:0,perfectRounds:0,days:[],bestDailyStreak:0,unlocked:[],records:[],dailyGames:0,freeGames:0,perfectGames:0,hintlessGames:0,correctAnswers:0,totalHints:0,expertGames:0,dotCorrect:0,countries:[],modes:[],bestPercent:0,bestStreak:0};
+  try {
+    const p=Object.assign({},defaults,JSON.parse(store(PROGRESS_KEY)||'{}'));
+    ['themes','days','unlocked','records','countries','modes'].forEach(k=>{if(!Array.isArray(p[k]))p[k]=[];});
+    return p;
+  } catch(e){ return defaults; }
 }
 function writeProgress(p){ store(PROGRESS_KEY,JSON.stringify(p)); }
 function readProfile(){ try{return Object.assign({name:'Cartographe'},JSON.parse(store(PROFILE_KEY)||'{}'));}catch(e){return {name:'Cartographe'};} }
@@ -1023,12 +1041,24 @@ function notifyAchievement(items){
 }
 function recordFinishedGame(){
   const p=readProgress(), date=parisDate(), name=(readProfile().name||'Cartographe').trim().slice(0,20)||'Cartographe';
+  const correct=G.results.filter(r=>r.ok), hints=G.results.reduce((n,r)=>n+(r.hints||0),0);
+  const noHint=G.results.every(r=>r.hints===0), perfect=G.results.length===ROUNDS&&G.results.every(r=>r.ok&&r.hints===0);
+  const max=ROUNDS*100*(G.expert?1.5:1), percent=max?G.score/max:0;
   p.games++; p.best=Math.max(p.best,G.score); p.themes=[...new Set([...p.themes,...G.results.map(r=>r.theme.id)])];
   p.noHintCorrect+=G.results.filter(r=>r.ok&&r.hints===0).length;
   p.perfectRounds+=G.results.filter(r=>r.ok&&r.hints===0).length;
-  if(G.expert && G.results.length===ROUNDS && G.results.every(r=>r.ok&&r.hints===0))p.expertPerfect++;
+  p.correctAnswers+=correct.length; p.totalHints+=hints;
+  if(G.kind==='daily')p.dailyGames++; else p.freeGames++;
+  if(noHint)p.hintlessGames++;
+  if(perfect)p.perfectGames++;
+  if(G.expert)p.expertGames++;
+  p.dotCorrect+=correct.filter(r=>r.mode==='dots').length;
+  p.countries=[...new Set([...p.countries,CC])];
+  p.modes=[...new Set([...p.modes,...G.results.map(r=>r.mode)])];
+  p.bestPercent=Math.max(p.bestPercent,percent);
+  p.bestStreak=Math.max(p.bestStreak,G.best||0);
+  if(G.expert && perfect)p.expertPerfect++;
   p.days=[...new Set([...p.days,date])].sort(); p.bestDailyStreak=Math.max(p.bestDailyStreak,dayStreak(p.days));
-  const max=ROUNDS*100*(G.expert?1.5:1);
   p.records.push({name,date,score:G.score,max,kind:G.kind,expert:G.expert,at:Date.now()});
   p.records=p.records.slice(-200);
   const newly=[];
