@@ -2,9 +2,8 @@
 
 [🇫🇷 Version Française](#-version-française) | [🇬🇧 English Version](#-english-version)
 
-<p align="center">
-  <img src="logo.png" alt="MysteryMap Logo" width="180" />
-</p>
+<img width="1024" height="1024" alt="image" src="https://github.com/user-attachments/assets/8a1bfbfd-bedc-46a5-b5c6-d3f9053c3888" />
+
 
 ---
 
