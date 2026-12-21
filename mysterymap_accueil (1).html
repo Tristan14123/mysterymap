@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B52D3">
+<title>MysteryMap — Accueil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1B52D3;
+    --ray-a: #2160E8;
+    --ray-b: #1A4FCB;
+    --ink: #0B1B4D;
+    --sun: #FFC933;
+    --white: #ffffff;
+    --f-display: "Poppins", system-ui, -apple-system, sans-serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image: repeating-conic-gradient(from -3deg at 50% 22%, var(--ray-a) 0deg 6deg, var(--ray-b) 6deg 12deg);
+    background-attachment: fixed;
+    color: var(--white);
+    font: 400 15px/1.5 var(--f-display);
+    overflow-x: hidden;
+  }
+
+  /* Effet demi-teinte (halftone) subtil sur les bords gauche et droit */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(circle, rgba(255, 255, 255, .28) 1.3px, transparent 1.7px) 0 0 / 10px 10px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 20%, transparent 80%, #000 100%);
+    mask-image: linear-gradient(90deg, #000 0, transparent 20%, transparent 80%, #000 100%);
+  }
+
+  /* Illustration de fond : silhouette noire du Calvados + ? jaune comic */
+  .bg-calvados {
+    position: fixed;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(72vw, 680px);
+    height: auto;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.34;
+    user-select: none;
+  }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:focus-visible {
+    outline: 3px solid var(--sun);
+    outline-offset: 4px;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1120px;
+    margin: auto;
+    padding: 22px max(20px, env(safe-area-inset-left)) 40px max(20px, env(safe-area-inset-right));
+  }
+
+  /* En-tête */
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 22%;
+    box-shadow: 0 3px 0 var(--ink);
+    display: block;
+  }
+
+  h1 {
+    margin: 0;
+    font: 800 1.9rem/1 var(--f-display);
+    letter-spacing: -0.03em;
+  }
+
+  h1 span {
+    color: var(--sun);
+  }
+
+  .tagline {
+    margin: 5px 0 0;
+    color: rgba(255, 255, 255, .85);
+    font-size: .8rem;
+  }
+
+  /* Section principale */
+  main {
+    max-width: 790px;
+    margin: clamp(64px, 11vh, 116px) auto 0;
+    text-align: center;
+  }
+
+  h2 {
+    font: 800 clamp(2.1rem, 5vw, 3.8rem)/1.08 var(--f-display);
+    letter-spacing: -0.045em;
+    margin: 0 auto 30px;
+    max-width: 780px;
+    text-wrap: balance;
+    text-shadow: 0 3px 0 rgba(11, 27, 77, .28);
+  }
+
+  /* Sélecteurs Pays & Difficulté placés au-dessus des modes */
+  .settings {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 16px 28px;
+    margin: 0 auto 28px;
+  }
+
+  .setting {
+    display: flex;
+    align-items: center;
+  }
+
+  .seg {
+    display: inline-flex;
+    gap: 3px;
+    padding: 3px;
+    border: 2px solid rgba(255, 255, 255, .52);
+    border-radius: 999px;
+    background: rgba(4, 26, 91, .28);
+    backdrop-filter: blur(4px);
+  }
+
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, .86);
+    font-size: .8rem;
+    font-weight: 700;
+    padding: 8px 15px;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+
+  .seg button[aria-pressed="true"] {
+    background: var(--sun);
+    color: var(--ink);
+    box-shadow: 0 2px 0 rgba(11, 27, 77, .45);
+  }
+
+  /* Boutons de modes de jeu */
+  .modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 0 auto 26px;
+    max-width: 650px;
+  }
+
+  .mode {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 5px;
+    min-height: 104px;
+    padding: 20px 24px;
+    border: 3px solid var(--ink);
+    border-radius: 23px;
+    background: var(--sun);
+    color: var(--ink);
+    box-shadow: 0 6px 0 var(--ink);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+
+  .mode:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 0 var(--ink);
+  }
+
+  .mode:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 var(--ink);
+  }
+
+  .mode.secondary {
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    border-color: rgba(255, 255, 255, .85);
+    box-shadow: 0 6px 0 rgba(11, 27, 77, .65);
+    backdrop-filter: blur(4px);
+  }
+
+  .mode.secondary:hover {
+    box-shadow: 0 9px 0 rgba(11, 27, 77, .65);
+  }
+
+  .mode.secondary:active {
+    box-shadow: 0 2px 0 rgba(11, 27, 77, .65);
+  }
+
+  .mode strong {
+    font: 800 1.16rem var(--f-display);
+  }
+
+  .mode small {
+    font-size: .78rem;
+    opacity: .84;
+  }
+
+  .arrow {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  /* Meilleur score (affiché uniquement si présent dans localStorage) */
+  .best {
+    font: 500 .76rem var(--f-mono);
+    color: rgba(255, 255, 255, .86);
+    margin: 14px 0 0;
+  }
+
+  .best strong {
+    color: var(--sun);
+    font-weight: 600;
+  }
+
+  .best[hidden] {
+    display: none;
+  }
+
+  /* Bouton d'info */
+  .info-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    color: rgba(255, 255, 255, .84);
+    font-size: .78rem;
+  }
+
+  .info {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, .9);
+    background: transparent;
+    color: #fff;
+    font: 700 .82rem var(--f-display);
+    padding: 0;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+
+  .info:hover {
+    background: var(--sun);
+    border-color: var(--sun);
+    color: var(--ink);
+  }
+
+  /* Modale des règles */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(4, 15, 54, .72);
+    backdrop-filter: blur(4px);
+  }
+
+  .modal[hidden] {
+    display: none;
+  }
+
+  .dialog {
+    width: min(520px, 100%);
+    padding: 26px 28px 24px;
+    border: 2px solid rgba(255, 255, 255, .75);
+    border-radius: 22px;
+    background: #1746B8;
+    box-shadow: 0 8px 0 var(--ink);
+    text-align: left;
+  }
+
+  .dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 16px;
+  }
+
+  .dialog h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+
+  .close {
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 1.6rem;
+    line-height: 1;
+    padding: 4px 8px;
+  }
+
+  .close:hover {
+    color: var(--sun);
+  }
+
+  .dialog p {
+    margin: 0 0 12px;
+    color: rgba(255, 255, 255, .92);
+    font-size: .88rem;
+  }
+
+  .dialog ul {
+    padding-left: 20px;
+    margin: 0;
+    color: rgba(255, 255, 255, .92);
+    font-size: .86rem;
+  }
+
+  .dialog li {
+    margin: 7px 0;
+  }
+
+  .dialog b {
+    color: var(--sun);
+  }
+
+  /* Pied de page */
+  .foot {
+    margin-top: 64px;
+    text-align: center;
+    color: rgba(255, 255, 255, .6);
+    font: 500 .66rem var(--f-mono);
+    letter-spacing: .1em;
+  }
+
+  @media (max-width: 600px) {
+    .wrap {
+      padding-top: 16px;
+    }
+
+    main {
+      margin-top: 56px;
+    }
+
+    .modes {
+      grid-template-columns: 1fr;
+      gap: 13px;
+    }
+
+    .mode {
+      min-height: 88px;
+    }
+
+    .settings {
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .setting {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .seg button {
+      padding: 7px 12px;
+      font-size: .76rem;
+    }
+
+    .foot {
+      margin-top: 46px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Illustration de fond : silhouette noire du Calvados + point d'interrogation jaune comic (SVG inline, sans fond blanc) -->
+  <svg class="bg-calvados" viewBox="0 0 680 460" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- Silhouette stylisée du département du Calvados (Normandie) -->
+    <path d="M58 175
+             C68 162, 92 152, 118 148
+             C136 145, 148 158, 168 162
+             C198 168, 228 165, 258 166
+             C292 167, 325 162, 355 164
+             C385 166, 412 178, 442 172
+             C468 167, 492 146, 522 138
+             C545 132, 568 128, 578 135
+             C586 141, 582 162, 588 178
+             C594 194, 608 202, 602 216
+             C596 228, 616 242, 618 258
+             C620 274, 606 286, 614 302
+             C622 318, 630 332, 616 342
+             C602 352, 582 344, 566 354
+             C550 364, 540 384, 518 386
+             C496 388, 480 374, 462 378
+             C444 382, 434 398, 412 400
+             C390 402, 376 388, 354 390
+             C332 392, 316 408, 294 406
+             C272 404, 258 388, 236 392
+             C214 396, 196 416, 174 418
+             C152 420, 134 404, 114 408
+             C96 412, 82 400, 68 390
+             C56 382, 66 368, 78 360
+             C90 352, 88 336, 98 326
+             C110 314, 128 310, 132 292
+             C136 274, 116 264, 118 246
+             C120 228, 136 218, 128 204
+             C120 190, 92 206, 76 196
+             C62 188, 52 184, 58 175 Z"
+          fill="#000000"/>
+
+    <!-- Ombre portée noire style comic du point d'interrogation -->
+    <g transform="translate(8, 8)">
+      <path d="M254 148
+               C258 76, 308 38, 368 42
+               C428 46, 468 84, 462 138
+               C457 182, 424 202, 394 220
+               C370 235, 362 248, 360 274
+               L308 270
+               C312 232, 326 206, 358 186
+               C382 171, 404 158, 408 134
+               C412 108, 392 92, 364 90
+               C332 88, 310 108, 306 152 Z"
+            fill="#000000"/>
+      <circle cx="332" cy="316" r="28" fill="#000000"/>
+    </g>
+
+    <!-- Point d'interrogation jaune comic avec contour noir épais -->
+    <path d="M254 148
+             C258 76, 308 38, 368 42
+             C428 46, 468 84, 462 138
+             C457 182, 424 202, 394 220
+             C370 235, 362 248, 360 274
+             L308 270
+             C312 232, 326 206, 358 186
+             C382 171, 404 158, 408 134
+             C412 108, 392 92, 364 90
+             C332 88, 310 108, 306 152 Z"
+          fill="#FFC933" stroke="#000000" stroke-width="10" stroke-linejoin="round"/>
+    <!-- Reflet blanc brillant (glossy) sur l'arc -->
+    <path d="M276 130 C282 88, 316 62, 358 62"
+          stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" opacity="0.92"/>
+    <circle cx="272" cy="142" r="4.5" fill="#FFFFFF" opacity="0.92"/>
+
+    <!-- Point du bas jaune comic avec contour noir épais -->
+    <circle cx="332" cy="316" r="28" fill="#FFC933" stroke="#000000" stroke-width="10"/>
+    <!-- Reflet blanc brillant sur le point -->
+    <path d="M318 308 C320 301, 327 298, 333 298"
+          stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.92"/>
+  </svg>
+
+  <div class="wrap">
+    <!-- En-tête épuré -->
+    <header class="top">
+      <div class="brand">
+        <img class="logo" src="./logo.png" alt="MysteryMap">
+        <div>
+          <h1>Mystery<span>Map</span></h1>
+          <p class="tagline">Quelle donnée se cache derrière la carte ?</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main>
+      <h2>Lisez la carte,<br>trouvez le sujet.</h2>
+
+      <!-- Sélecteurs Pays & Difficulté placés au-dessus des boutons de parties (sans labels visibles) -->
+      <div class="settings">
+        <div class="setting">
+          <div class="seg" role="group" aria-label="Pays">
+            <button type="button" data-country="fr" aria-pressed="true">France</button>
+            <button type="button" data-country="us" aria-pressed="false">États-Unis</button>
+          </div>
+        </div>
+        <div class="setting">
+          <div class="seg" role="group" aria-label="Difficulté">
+            <button type="button" id="diff-normal" aria-pressed="true">Normal · 4 choix</button>
+            <button type="button" id="diff-expert" aria-pressed="false">Expert · 6 choix ×1,5</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boutons des modes de jeu -->
+      <div class="modes">
+        <button class="mode" id="go-daily" type="button">
+          <strong>Défi du jour</strong>
+          <small id="daily-sub">Mêmes cartes pour tous</small>
+          <span class="arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="mode secondary" id="go-free" type="button">
+          <strong>Partie libre</strong>
+          <small>Tirage aléatoire</small>
+          <span class="arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <!-- Affiché uniquement lorsqu'un meilleur score est enregistré -->
+      <p class="best" id="best-line" hidden></p>
+
+      <!-- Bouton info règles -->
+      <div class="info-wrap">
+        <button class="info" id="open-info" type="button" aria-label="Afficher les règles">i</button>
+        <span>Comment compter les points ?</span>
+      </div>
+    </main>
+
+    <footer class="foot">OBSERVEZ · DÉDUSEZ · DEVINEZ</footer>
+  </div>
+
+  <!-- Modale des règles -->
+  <div class="modal" id="info-modal" hidden>
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="info-title">
+      <div class="dialog-head">
+        <h3 id="info-title">Règles du jeu</h3>
+        <button class="close" id="close-info" type="button" aria-label="Fermer">×</button>
+      </div>
+      <p>Chaque manche vaut <b>100 points</b> si vous trouvez la bonne réponse.</p>
+      <ul>
+        <li><b>Indice 1</b> : la famille du thème.</li>
+        <li><b>Indice 2</b> : l'échelle et les valeurs extrêmes.</li>
+        <li><b>Indice 3</b> : deux mauvaises réponses sont retirées.</li>
+      </ul>
+      <p style="margin-top:14px">Chaque indice coûte <b>20 points</b> (3 au maximum). Une bonne réponse rapporte au minimum <b>40 points</b>.</p>
+      <p>Touches : <b>A à F</b> pour répondre, <b>H</b> pour demander un indice.</p>
+    </section>
+  </div>
+
+  <script>
+    let country = 'fr';
+    let expert = false;
+
+    const $ = id => document.getElementById(id);
+
+    function refresh() {
+      const key = 'cm-best-' + (expert ? 'x' : 'n') + '-' + country;
+      const best = localStorage.getItem(key);
+      const bestLine = $('best-line');
+
+      if (best) {
+        bestLine.innerHTML = `Meilleur score (${expert ? 'expert' : 'normal'}) : <strong>${best}</strong>`;
+        bestLine.hidden = false;
+      } else {
+        bestLine.innerHTML = '';
+        bestLine.hidden = true;
+      }
+
+      const todayKey = 'cm-daily-' + new Date().toISOString().slice(0, 10);
+      const dailyRaw = localStorage.getItem(todayKey);
+      if (dailyRaw) {
+        try {
+          const v = JSON.parse(dailyRaw);
+          $('daily-sub').textContent = `Déjà joué : ${v.score}/${v.max} · rejouer`;
+        } catch (e) {
+          $('daily-sub').textContent = 'Mêmes cartes pour tous';
+        }
+      } else {
+        $('daily-sub').textContent = 'Mêmes cartes pour tous';
+      }
+    }
+
+    document.querySelectorAll('[data-country]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        country = btn.dataset.country;
+        document.querySelectorAll('[data-country]').forEach(x => {
+          x.setAttribute('aria-pressed', String(x === btn));
+        });
+        refresh();
+      });
+    });
+
+    function setDifficulty(isExpert) {
+      expert = isExpert;
+      $('diff-normal').setAttribute('aria-pressed', String(!isExpert));
+      $('diff-expert').setAttribute('aria-pressed', String(isExpert));
+      refresh();
+    }
+
+    $('diff-normal').addEventListener('click', () => setDifficulty(false));
+    $('diff-expert').addEventListener('click', () => setDifficulty(true));
+
+    function launch(mode) {
+      const detail = {
+        mode,
+        country,
+        difficulty: expert ? 'expert' : 'normal',
+        choices: expert ? 6 : 4,
+        multiplier: expert ? 1.5 : 1
+      };
+      window.dispatchEvent(new CustomEvent('mysterymap:start', { detail }));
+      document.body.dataset.lastLaunch = JSON.stringify(detail);
+    }
+
+    $('go-daily').addEventListener('click', () => launch('daily'));
+    $('go-free').addEventListener('click', () => launch('free'));
+
+    // Gestion de la modale des règles
+    const modal = $('info-modal');
+    const openBtn = $('open-info');
+    const closeBtn = $('close-info');
+
+    openBtn.addEventListener('click', () => {
+      modal.hidden = false;
+      closeBtn.focus();
+    });
+
+    closeBtn.addEventListener('click', () => {
+      modal.hidden = true;
+      openBtn.focus();
+    });
+
+    modal.addEventListener('click', e => {
+      if (e.target === modal) {
+        modal.hidden = true;
+        openBtn.focus();
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !modal.hidden) {
+        modal.hidden = true;
+        openBtn.focus();
+      }
+    });
+
+    refresh();
+  </script>
+</body>
+</html>

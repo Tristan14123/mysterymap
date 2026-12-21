@@ -182,6 +182,32 @@ h3 { font: 700 1.2rem/1.2 var(--f-display); margin: 0; letter-spacing: -0.01em; 
 pre { margin: 0; padding: 12px; border-radius: 14px; background: var(--ground); border: 2px solid var(--ink); font: 400 0.72rem/1.55 var(--f-mono); overflow-x: auto; max-width: 100%; }
 .note { margin-top: 26px; font-size: 0.78rem; color: rgba(255,255,255,.82); max-width: 90ch; }
 
+
+/* Profil, classement local et succès */
+.profile-btn { padding: 6px 14px; border: 2px solid rgba(255,255,255,.55); border-radius: 999px; background: var(--sun); color: var(--ink); font-size: .8rem; font-weight: 800; }
+.profile-btn:hover { filter: brightness(1.04); transform: translateY(-1px); }
+.profile-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.profile-stat { padding:12px; border:2px solid var(--line); border-radius:14px; background:var(--ground); text-align:center; }
+.profile-stat b { display:block; font:800 1.35rem var(--f-display); color:var(--ink); }
+.profile-stat span { display:block; color:var(--muted); font-size:.7rem; }
+.achievement-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.achievement { display:flex; gap:10px; align-items:center; padding:10px; border:2px solid var(--line); border-radius:14px; background:#fff; min-width:0; }
+.achievement.locked { opacity:.48; filter:grayscale(1); }
+.achievement .medal { font-size:1.6rem; flex:none; }
+.achievement b { display:block; font-size:.78rem; }
+.achievement small { display:block; color:var(--muted); font-size:.68rem; line-height:1.35; }
+.leader-tabs { display:flex; flex-wrap:wrap; gap:6px; }
+.leader-tabs button { border:2px solid var(--ink); border-radius:999px; padding:5px 12px; background:#fff; color:var(--ink); font-size:.75rem; font-weight:700; }
+.leader-tabs button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+.leader-list { list-style:none; margin:0; padding:0; display:grid; gap:5px; }
+.leader-list li { display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:8px; padding:8px 10px; border-radius:11px; background:var(--ground); font-size:.8rem; }
+.leader-list .place { font:700 .75rem var(--f-mono); color:var(--muted); }
+.leader-list .points { font:700 .78rem var(--f-mono); }
+.profile-field { display:grid; gap:5px; font-size:.78rem; font-weight:700; }
+.profile-field input { width:100%; padding:10px 12px; border:2px solid var(--ink); border-radius:12px; font:inherit; }
+.toast { position:fixed; z-index:80; left:50%; bottom:22px; transform:translateX(-50%); max-width:min(92vw,440px); padding:12px 18px; border:3px solid var(--ink); border-radius:16px; background:var(--sun); color:var(--ink); font-weight:800; box-shadow:0 5px 0 var(--ink); text-align:center; }
+@media (max-width:480px) { .achievement-grid {grid-template-columns:1fr;} .profile-grid {grid-template-columns:repeat(3,minmax(0,1fr));} .profile-stat {padding:8px 4px;} .sheet .body {padding:14px;} }
+
 @media (max-width: 900px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
   .mapcol { position: static; }
@@ -220,6 +246,7 @@ pre { margin: 0; padding: 12px; border-radius: 14px; background: var(--ground); 
         </select>
       </label>
       <button class="btn-ghost" id="open-data" type="button">Données</button>
+      <button class="profile-btn" id="open-profile" type="button">🏆 Profil & succès</button>
     </div>
   </header>
 
@@ -333,6 +360,48 @@ pre { margin: 0; padding: 12px; border-radius: 14px; background: var(--ground); 
   
 </div>
 
+
+<!-- Profil, succès et classement local -->
+<div class="overlay" id="profile-overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+    <header>
+      <div><h3 id="profile-title">Profil & trophées</h3><p class="muted" style="margin:4px 0 0">Progression enregistrée sur cet appareil.</p></div>
+      <button class="btn-ghost" id="close-profile" type="button">Fermer</button>
+    </header>
+    <div class="body">
+      <label class="profile-field" for="player-name">Mon pseudonyme
+        <input id="player-name" type="text" maxlength="20" autocomplete="nickname" placeholder="Cartographe">
+      </label>
+      <div class="profile-grid" aria-live="polite">
+        <div class="profile-stat"><b id="stat-games">0</b><span>Parties</span></div>
+        <div class="profile-stat"><b id="stat-best">0</b><span>Meilleur score</span></div>
+        <div class="profile-stat"><b id="stat-achievements">0/20</b><span>Succès</span></div>
+      </div>
+      <section>
+        <h4 style="margin:0 0 9px">Mes succès</h4>
+        <div class="achievement-grid" id="achievement-grid"></div>
+      </section>
+      <section>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+          <h4 style="margin:0">Classement</h4>
+          <span class="muted">Sur cet appareil uniquement</span>
+        </div>
+        <div class="leader-tabs" role="group" aria-label="Période du classement">
+          <button type="button" data-period="today" aria-pressed="true">Aujourd'hui</button>
+          <button type="button" data-period="week" aria-pressed="false">Cette semaine</button>
+          <button type="button" data-period="all" aria-pressed="false">Général</button>
+        </div>
+        <ol class="leader-list" id="leader-list" style="margin-top:9px"></ol>
+        <p class="muted" id="leader-note">Les scores sont conservés dans le navigateur. Le classement mondial nécessitera la connexion à Supabase.</p>
+      </section>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn" id="save-profile" type="button">Enregistrer le pseudonyme</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="achievement-toast" role="status" aria-live="polite" hidden></div>
+
 <!-- Données & pipeline -->
 <div class="overlay" id="data-overlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="data-title">
@@ -343,12 +412,53 @@ pre { margin: 0; padding: 12px; border-radius: 14px; background: var(--ground); 
     <div class="body">
       <p>Les thèmes de MysteryMap viennent d'<strong>OpenStreetMap</strong>. Un grand merci à toutes les contributrices et à tous les contributeurs qui cartographient le monde, chaque jour, de façon libre et ouverte.</p>
       <p>Données © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a>, licence ODbL. Les valeurs affichées dans le jeu sont des modèles illustratifs.</p>
-      <p>Le projet : <a href="https://github.com/Tristan14123/mysterymap/" target="_blank" rel="noopener">github/Tristan14123/mysterymap</a></p>
+      <p>Le projet : <a href="https://github.com/Tristan14123/mysterymap/" target="_blank" rel="noopener">tristan14123.github/mysterymap</a></p>
     </div>
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* ================= Configuration classement mondial ================= */
+// Renseigner ces deux valeurs après création du projet Supabase. Laisser les valeurs par défaut pour rester en mode local.
+const SUPABASE_URL = 'https://sjhkybznkgezptyvtrpc.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_qozRJl79H1PevqguN7YxVQ_QUE1VVfN';
+let cloudClient = null, cloudUserId = null, cloudReady = false, cloudInitPromise = null;
+function cloudConfigured(){return SUPABASE_URL.includes('.supabase.co') && !SUPABASE_URL.includes('YOUR-PROJECT') && SUPABASE_ANON_KEY.length > 30 && !SUPABASE_ANON_KEY.includes('YOUR_');}
+function initCloud(){
+  if(!cloudConfigured() || !window.supabase)return Promise.resolve(false);
+  if(cloudInitPromise)return cloudInitPromise;
+  cloudInitPromise=(async()=>{try{
+    cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    let {data,error}=await cloudClient.auth.getSession(); if(error)throw error;
+    if(!data.session){const auth=await cloudClient.auth.signInAnonymously();if(auth.error)throw auth.error;data=auth.data;}
+    cloudUserId=data.session?.user?.id || data.user?.id; if(!cloudUserId)throw new Error('Session anonyme indisponible');
+    cloudReady=true; await syncCloudProfile(); return true;
+  }catch(e){console.warn('MysteryMap : classement distant indisponible',e);cloudReady=false;cloudInitPromise=null;return false;}})();
+  return cloudInitPromise;
+}
+async function syncCloudProfile(){
+  if(!cloudReady||!cloudUserId)return; const username=(readProfile().name||'Cartographe').slice(0,20);
+  const {error}=await cloudClient.from('profiles').upsert({id:cloudUserId,username},{onConflict:'id'});if(error)throw error;
+}
+async function syncRemoteScore(record){
+  if(!await initCloud())return; try{await syncCloudProfile();
+    const {error}=await cloudClient.from('game_scores').insert({user_id:cloudUserId,username:record.name,score:record.score,max_score:record.max,game_mode:record.kind,expert:record.expert,played_on:record.date});
+    if(error)throw error; if(!$('profile-overlay').hidden)loadRemoteLeaderboard(currentLeaderPeriod);
+  }catch(e){console.warn('Score non synchronisé',e);}
+}
+let currentLeaderPeriod='today';
+async function loadRemoteLeaderboard(period){
+  currentLeaderPeriod=period; const note=$('leader-note');
+  if(!await initCloud()){note.textContent='Classement local : scores visibles uniquement sur cet appareil. Configure Supabase pour activer le classement mondial.';return;}
+  note.textContent='Classement mondial · connexion active'; let q=cloudClient.from('game_scores').select('user_id,username,score,max_score,score_percent,game_mode,expert,played_on').order('score_percent',{ascending:false}).limit(100);
+  if(period==='today')q=q.eq('played_on',parisDate());
+  if(period==='week'){const d=new Date(parisDate()+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));q=q.gte('played_on',d.toISOString().slice(0,10));}
+  const {data,error}=await q; if(error){note.textContent='Impossible de charger le classement mondial. Vérifie les paramètres Supabase.';console.warn(error);return;}
+  const bestByPlayer=new Map(); (data||[]).forEach(r=>{const prev=bestByPlayer.get(r.user_id);if(!prev || Number(r.score_percent)>Number(prev.score_percent))bestByPlayer.set(r.user_id,r);});
+  const ranked=[...bestByPlayer.values()].sort((a,b)=>Number(b.score_percent)-Number(a.score_percent)||b.score-a.score).slice(0,10);
+  $('leader-list').innerHTML=ranked.length?ranked.map((r,i)=>`<li><span class="place">#${i+1}</span><span>${safeText(r.username)} <small class="muted">${r.game_mode==='daily'?'Défi du jour':'Partie libre'}${r.expert?' · expert':''}</small></span><span class="points">${r.score}/${r.max_score}</span></li>`).join(''):'<li style="display:block;text-align:center;color:var(--muted)">Aucun score pour cette période.</li>';
+}
 /* ================= Utilitaires ================= */
 const $ = id => document.getElementById(id);
 function hashStr(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -883,6 +993,98 @@ function showLegend(theme, mode, withTitle){
 /* ================= Jeu ================= */
 const ROUNDS = 5;
 const G = { kind: 'free', expert: false, seed: 0, round: 0, score: 0, streak: 0, best: 0, deck: [], results: [] };
+
+/* ================= Progression locale ================= */
+const PROFILE_KEY = 'mysterymap-profile-v1';
+const PROGRESS_KEY = 'mysterymap-progress-v1';
+const ACHIEVEMENTS = [
+  { id:'first', icon:'🎯', name:'Premier pas', desc:'Terminer une première partie.', test:p=>p.games>=1 },
+  { id:'explorer', icon:'🗺️', name:'Explorateur', desc:'Découvrir 20 thèmes différents.', test:p=>p.themes.length>=20 },
+  { id:'regular', icon:'🔥', name:'Régulier', desc:'Jouer 7 jours consécutifs.', test:p=>p.bestDailyStreak>=7 },
+  { id:'expert', icon:'🧠', name:'Cartographe expert', desc:'Faire un sans-faute en mode expert.', test:p=>p.expertPerfect>=1 },
+  { id:'geographer', icon:'🧭', name:'Géographe', desc:'Réussir 10 manches sans utiliser d’indice.', test:p=>p.noHintCorrect>=10 },
+  { id:'perfect', icon:'💎', name:'Perfectionniste', desc:'Réussir 5 manches sans erreur et sans indice.', test:p=>p.perfectRounds>=5 },
+  { id:'regular10', icon:'📚', name:'Habitué', desc:'Terminer 10 parties.', test:p=>p.games>=10 },
+  { id:'marathon', icon:'🏃', name:'Marathonien', desc:'Terminer 25 parties.', test:p=>p.games>=25 },
+  { id:'daily5', icon:'📅', name:'Rendez-vous quotidien', desc:'Terminer 5 défis quotidiens.', test:p=>p.dailyGames>=5 },
+  { id:'free10', icon:'🎲', name:'Joueur libre', desc:'Terminer 10 parties libres.', test:p=>p.freeGames>=10 },
+  { id:'hintless', icon:'🕵️', name:'Sans filet', desc:'Terminer une partie sans demander d’indice.', test:p=>p.hintlessGames>=1 },
+  { id:'perfect3', icon:'🌟', name:'Partie parfaite', desc:'Réussir 3 parties complètes sans erreur et sans indice.', test:p=>p.perfectGames>=3 },
+  { id:'correct50', icon:'🏅', name:'Bonne intuition', desc:'Trouver 50 bonnes réponses.', test:p=>p.correctAnswers>=50 },
+  { id:'hint25', icon:'💡', name:'Curieux', desc:'Utiliser 25 indices au total.', test:p=>p.totalHints>=25 },
+  { id:'expert10', icon:'🎓', name:'Expert assidu', desc:'Terminer 10 parties en mode expert.', test:p=>p.expertGames>=10 },
+  { id:'bilingual', icon:'🌍', name:'Cartographe international', desc:'Jouer sur les deux pays disponibles.', test:p=>p.countries.includes('fr')&&p.countries.includes('us') },
+  { id:'bothmodes', icon:'🎨', name:'Double lecture', desc:'Jouer au moins une manche en choroplèthe et une en points.', test:p=>p.modes.includes('choro')&&p.modes.includes('dots') },
+  { id:'dot10', icon:'🔵', name:'Maître des points', desc:'Réussir 10 manches affichées en densité de points.', test:p=>p.dotCorrect>=10 },
+  { id:'elite', icon:'👑', name:'Score d’élite', desc:'Atteindre au moins 90 % des points sur une partie.', test:p=>p.bestPercent>=.9 },
+  { id:'streak5', icon:'⚡', name:'Enchaînement parfait', desc:'Réussir les 5 manches d’une partie.', test:p=>p.bestStreak>=5 }
+];
+function readProgress(){
+  const defaults={games:0,best:0,themes:[],expertPerfect:0,noHintCorrect:0,perfectRounds:0,days:[],bestDailyStreak:0,unlocked:[],records:[],dailyGames:0,freeGames:0,perfectGames:0,hintlessGames:0,correctAnswers:0,totalHints:0,expertGames:0,dotCorrect:0,countries:[],modes:[],bestPercent:0,bestStreak:0};
+  try {
+    const p=Object.assign({},defaults,JSON.parse(store(PROGRESS_KEY)||'{}'));
+    ['themes','days','unlocked','records','countries','modes'].forEach(k=>{if(!Array.isArray(p[k]))p[k]=[];});
+    return p;
+  } catch(e){ return defaults; }
+}
+function writeProgress(p){ store(PROGRESS_KEY,JSON.stringify(p)); }
+function readProfile(){ try{return Object.assign({name:'Cartographe'},JSON.parse(store(PROFILE_KEY)||'{}'));}catch(e){return {name:'Cartographe'};} }
+function safeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function dayStreak(days){
+  const sorted=[...new Set(days)].sort(); if(!sorted.length)return 0;
+  let best=1,run=1; for(let i=1;i<sorted.length;i++){ const a=new Date(sorted[i-1]+'T12:00:00Z'),b=new Date(sorted[i]+'T12:00:00Z'); const d=(b-a)/86400000; run=d===1?run+1:1; best=Math.max(best,run); } return best;
+}
+function notifyAchievement(items){
+  if(!items.length)return; const toast=$('achievement-toast'); let i=0;
+  const showNext=()=>{ if(i>=items.length){toast.hidden=true;return;} const a=items[i++]; toast.textContent=`${a.icon} Succès débloqué : ${a.name} !`; toast.hidden=false; setTimeout(showNext,2600); };
+  showNext();
+}
+function recordFinishedGame(){
+  const p=readProgress(), date=parisDate(), name=(readProfile().name||'Cartographe').trim().slice(0,20)||'Cartographe';
+  const correct=G.results.filter(r=>r.ok), hints=G.results.reduce((n,r)=>n+(r.hints||0),0);
+  const noHint=G.results.every(r=>r.hints===0), perfect=G.results.length===ROUNDS&&G.results.every(r=>r.ok&&r.hints===0);
+  const max=ROUNDS*100*(G.expert?1.5:1), percent=max?G.score/max:0;
+  p.games++; p.best=Math.max(p.best,G.score); p.themes=[...new Set([...p.themes,...G.results.map(r=>r.theme.id)])];
+  p.noHintCorrect+=G.results.filter(r=>r.ok&&r.hints===0).length;
+  p.perfectRounds+=G.results.filter(r=>r.ok&&r.hints===0).length;
+  p.correctAnswers+=correct.length; p.totalHints+=hints;
+  if(G.kind==='daily')p.dailyGames++; else p.freeGames++;
+  if(noHint)p.hintlessGames++;
+  if(perfect)p.perfectGames++;
+  if(G.expert)p.expertGames++;
+  p.dotCorrect+=correct.filter(r=>r.mode==='dots').length;
+  p.countries=[...new Set([...p.countries,CC])];
+  p.modes=[...new Set([...p.modes,...G.results.map(r=>r.mode)])];
+  p.bestPercent=Math.max(p.bestPercent,percent);
+  p.bestStreak=Math.max(p.bestStreak,G.best||0);
+  if(G.expert && perfect)p.expertPerfect++;
+  p.days=[...new Set([...p.days,date])].sort(); p.bestDailyStreak=Math.max(p.bestDailyStreak,dayStreak(p.days));
+  p.records.push({name,date,score:G.score,max,kind:G.kind,expert:G.expert,at:Date.now()});
+  p.records=p.records.slice(-200);
+  const newly=[];
+  ACHIEVEMENTS.forEach(a=>{if(!p.unlocked.includes(a.id)&&a.test(p)){p.unlocked.push(a.id);newly.push(a);}});
+  writeProgress(p); renderProfile(); notifyAchievement(newly);
+  syncRemoteScore({name,date,score:G.score,max,kind:G.kind,expert:G.expert});
+}
+function renderProfile(period='today'){
+  const p=readProgress(), name=readProfile().name||'Cartographe';
+  $('player-name').value=name;
+  $('stat-games').textContent=p.games;
+  $('stat-best').textContent=p.best;
+  $('stat-achievements').textContent=`${p.unlocked.length}/${ACHIEVEMENTS.length}`;
+  $('achievement-grid').innerHTML=ACHIEVEMENTS.map(a=>{const done=p.unlocked.includes(a.id);return `<div class="achievement ${done?'':'locked'}"><span class="medal">${a.icon}</span><span><b>${safeText(a.name)} ${done?'✓':'🔒'}</b><small>${safeText(a.desc)}</small></span></div>`;}).join('');
+  document.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.period===period));
+  const now=new Date(parisDate()+'T12:00:00+01:00');
+  const monday=new Date(now); monday.setDate(now.getDate()-((now.getDay()+6)%7)); const weekStart=monday.toLocaleDateString('fr-CA');
+  let rows=p.records.filter(r=>period==='today'?r.date===parisDate():period==='week'?r.date>=weekStart:true);
+  const bestByPlayer=new Map(); rows.forEach(r=>{const k=r.name.toLowerCase(),prev=bestByPlayer.get(k);if(!prev || r.score/r.max>prev.score/prev.max)bestByPlayer.set(k,r);});
+  rows=[...bestByPlayer.values()].sort((a,b)=>b.score/b.max-a.score/a.max || b.score-a.score || b.at-a.at).slice(0,10);
+  $('leader-list').innerHTML=rows.length?rows.map((r,i)=>`<li><span class="place">#${i+1}</span><span>${safeText(r.name)} <small class="muted">${r.kind==='daily'?'Défi du jour':'Partie libre'}${r.expert?' · expert':''}</small></span><span class="points">${r.score}/${r.max}</span></li>`).join(''):'<li style="display:block;text-align:center;color:var(--muted)">Aucun score pour cette période.</li>';
+  loadRemoteLeaderboard(period);
+}
+function openProfile(){renderProfile();$('profile-overlay').hidden=false;$('player-name').focus();}
+function closeProfile(){$('profile-overlay').hidden=true;$('open-profile').focus();}
+
 let R = null;
 
 function buildDeck(seed){
@@ -1042,6 +1244,7 @@ function endGame(){
   if (G.kind === 'daily') store('cm-daily-' + parisDate() + (G.expert ? '-x' : '') + cs(), JSON.stringify({ score: G.score, max }));
   const best = Number(store('cm-best-' + (G.expert ? 'x' : 'n') + cs()) || 0);
   if (G.score > best) store('cm-best-' + (G.expert ? 'x' : 'n') + cs(), String(G.score));
+  recordFinishedGame();
   clearHighlights();
   show('screen-end');
   refreshStart();
@@ -1131,10 +1334,22 @@ function bindUi(){
   $('btn-copy').addEventListener('click', e => { e.target._node = $('e-share'); copy($('e-share').textContent, e.target); });
   document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', () => { b._node = $(b.dataset.src); copy(b._node.textContent, b); }));
   $('open-data').addEventListener('click', () => { $('data-overlay').hidden = false; $('close-data').focus(); });
+  $('open-profile').addEventListener('click',openProfile);
+  $('close-profile').addEventListener('click',closeProfile);
+  $('profile-overlay').addEventListener('click',e=>{if(e.target===$('profile-overlay'))closeProfile();});
+  $('save-profile').addEventListener('click',()=>{
+    const name=$('player-name').value.trim().replace(/\s+/g,' ').slice(0,20)||'Cartographe';
+    store(PROFILE_KEY,JSON.stringify({name})); $('player-name').value=name; renderProfile();
+    if(cloudReady)syncCloudProfile().catch(console.warn);
+    $('save-profile').textContent='Enregistré ✓'; setTimeout(()=>$('save-profile').textContent='Enregistrer le pseudonyme',1400);
+  });
+  document.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>renderProfile(b.dataset.period)));
+
   const closeData = () => { $('data-overlay').hidden = true; $('open-data').focus(); };
   $('close-data').addEventListener('click', closeData);
   $('data-overlay').addEventListener('click', e => { if (e.target === $('data-overlay')) closeData(); });
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('profile-overlay').hidden) return closeProfile();
     if (e.key === 'Escape' && !$('data-overlay').hidden) return closeData();
     if (e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
     if ($('screen-play').hidden || !R || R.answered) return;
