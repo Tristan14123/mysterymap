@@ -1,7 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 
-/* ===== Étape 4 — plateau cartographique sans cadre blanc ===== */
-/* La carte repose directement sur le fond bleu de MysteryMap. */
+/* Maj page acceuil */
 .mapcol { gap: 12px; }
 .frame {
   padding: 0;
@@ -84,7 +83,7 @@
   #screen-play .choice { grid-template-columns: 32px minmax(0, 1fr); gap: 9px; padding-right: 10px; }
   #screen-play .choice .k { width: 32px; height: 32px; }
 }
-</style></head><body>
+</style></head><body class="home-page">
 <title>MysteryMap</title>
 <meta name="claude:search" content="MysteryMap est un jeu de cartographie : une carte des 96 départements métropolitains s'affiche sans légende, en choroplèthe ou en points, et il faut deviner ce qu'elle représente (boulangeries, altitude, précipitations, pistes cyclables...). Indices progressifs, mode expert, défi quotidien. Quiz de géographie, devinette de cartes thématiques, jeu SIG.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -216,6 +215,33 @@ h3 { font: 700 1.2rem/1.2 var(--f-display); margin: 0; letter-spacing: -0.01em; 
 .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; }
 .rules { margin: 18px 0 0; padding: 14px 0 0; border-top: 2px dashed var(--line); display: grid; gap: 8px; font-size: 0.82rem; color: var(--muted); }
 .rules b { color: var(--ink); font-weight: 700; }
+.start-card { margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; color:#fff; text-align:center; }
+.start-card::before { display:none; }
+.start-card .eyebrow { display:none; }
+.start-card h2 { max-width:780px; margin:0 auto 26px; color:#fff; font:800 clamp(2.1rem,5vw,3.8rem)/1.08 var(--f-display); letter-spacing:-.045em; text-align:center; text-shadow:0 3px 0 rgba(11,27,77,.28); }
+.start-settings { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px 20px; margin:0 auto 22px; padding:0; border:0; background:transparent; }
+.start-setting { display:flex; align-items:center; }
+.start-setting-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.start-setting .seg { gap:3px; max-width:100%; padding:3px; border:2px solid rgba(255,255,255,.52); border-radius:999px; background:rgba(4,26,91,.28); }
+.start-setting .seg button { padding:8px 13px; border-radius:999px; color:rgba(255,255,255,.86); font-size:.75rem; white-space:nowrap; }
+.start-setting .seg button[aria-pressed="true"] { background:var(--sun); color:var(--ink); box-shadow:0 2px 0 rgba(11,27,77,.45); }
+.start-modes { grid-template-columns:1fr 1fr; gap:16px; max-width:650px; margin:0 auto 22px; }
+.start-mode { position:relative; min-height:104px; align-items:flex-start; justify-content:center; gap:5px; padding:20px 24px; border:3px solid var(--ink); border-radius:23px; background:var(--sun); color:var(--ink); box-shadow:0 6px 0 var(--ink); text-align:left; transition:transform .12s ease, box-shadow .12s ease; }
+.start-mode:hover { transform:translateY(-3px); box-shadow:0 9px 0 var(--ink); }
+.start-mode:active { transform:translateY(3px); box-shadow:0 2px 0 var(--ink); }
+.start-mode strong { font:800 1.08rem var(--f-display); }
+.start-mode > span:not(.start-arrow) { color:inherit; font-size:.76rem; opacity:.84; }
+.start-mode.primary span:not(.start-arrow) { color:var(--ink); }
+.start-mode.secondary { border-color:rgba(255,255,255,.85); background:rgba(255,255,255,.12); color:#fff; box-shadow:0 6px 0 rgba(11,27,77,.65); }
+.start-mode.secondary:hover { box-shadow:0 9px 0 rgba(11,27,77,.65); }
+.start-mode.secondary:active { box-shadow:0 2px 0 rgba(11,27,77,.65); }
+.start-arrow { position:absolute; top:50%; right:20px; transform:translateY(-50%); font-size:1.6rem; font-weight:700; }
+.start-best { margin:14px 0 0; color:rgba(255,255,255,.86); font:500 .76rem var(--f-mono); text-align:center; }
+.start-best strong { color:var(--sun); font-weight:600; }
+.start-help { display:inline-flex; align-items:center; gap:8px; margin:18px auto 0; padding:0; border:0; background:transparent; color:rgba(255,255,255,.84); font-size:.78rem; }
+.start-help-icon { width:24px; height:24px; display:grid; place-items:center; border:1.5px solid rgba(255,255,255,.9); border-radius:50%; font-weight:700; transition:background .15s ease, color .15s ease, border-color .15s ease; }
+.start-help:hover { color:#fff; }
+.start-help:hover .start-help-icon { border-color:var(--sun); background:var(--sun); color:var(--ink); }
 
 .qhead { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 12px; }
 .pill { display: inline-flex; align-items: center; padding: 3px 12px; border-radius: 999px; border: 2px solid var(--ink); font: 600 0.7rem var(--f-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--ink); background: var(--surface); }
@@ -230,10 +256,14 @@ h3 { font: 700 1.2rem/1.2 var(--f-display); margin: 0; letter-spacing: -0.01em; 
 .choice .k { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: #fff; font: 700 0.9rem var(--f-display); }
 .choice .t { font-weight: 700; }
 .choice code { font: 500 0.68rem var(--f-mono); color: var(--ink); opacity: .65; }
-.choice.out { opacity: .38; text-decoration: line-through; box-shadow: 0 2px 0 var(--ink); }
+.choice.out { opacity: .38; text-decoration: line-through; box-shadow: 0 2px 0 var(--ink); transition: opacity .2s ease, transform .2s ease, background .15s; }
 .choice.ok { background: var(--good-strong); }
 .choice.ko { background: var(--bad-strong); }
 .choice:disabled { cursor: default; }
+.choice.choice-enter { animation: choice-in .32s cubic-bezier(.2,.7,.25,1) both; }
+.choice.selected { outline: 2px solid var(--accent); outline-offset: 3px; }
+.choice.ok { animation: answer-good .42s cubic-bezier(.2,.8,.25,1); }
+.choice.ko { animation: answer-bad .3s ease-out; }
 .actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 14px; border-top: 2px dashed var(--line); }
 .btn { padding: 9px 18px; border-radius: var(--radius-pill); border: var(--border-card); background: var(--sun); color: var(--ink); font-weight: 700; font-size: 0.85rem; box-shadow: var(--shadow-control); transition: transform .1s, box-shadow .1s; }
 .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
@@ -244,6 +274,8 @@ h3 { font: 700 1.2rem/1.2 var(--f-display); margin: 0; letter-spacing: -0.01em; 
 .muted { color: var(--muted); font-size: 0.8rem; }
 
 .reveal { margin-top: 18px; padding-top: 18px; border-top: 2px dashed var(--line); display: grid; gap: 14px; }
+.reveal.reveal-enter { animation: reveal-in .3s ease-out both; }
+.verdict.verdict-enter { animation: verdict-in .38s cubic-bezier(.2,.8,.25,1) both; }
 .verdict { display: inline-flex; justify-self: center; padding: 6px 16px; border-radius: 999px; border: 2px solid var(--ink); font-weight: 800; font-size: 0.9rem; }
 .verdict.ok { background: var(--good-strong); color: var(--ink); }
 .verdict.ko { background: var(--bad-strong); color: var(--ink); }
@@ -292,10 +324,29 @@ pre { margin: 0; padding: 12px; border-radius: 14px; background: var(--ground); 
 @keyframes stamp { 0% { opacity: 0; transform: scale(2.6) rotate(-9deg); } 55% { opacity: 1; transform: scale(.9) rotate(-3deg); } 78% { transform: scale(1.07) rotate(-3deg); } 100% { opacity: 1; transform: scale(1) rotate(-3deg); } }
 @keyframes rowin { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes mapflash { 0% { filter: brightness(1.5) drop-shadow(0 0 22px #FFC933); } 100% { filter: none; } }
+@keyframes screen-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes round-in { from { opacity: .65; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes map-in { from { opacity: .65; transform: translateY(6px) scale(.995); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes choice-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes answer-good { 45% { transform: scale(1.025); } }
+@keyframes answer-bad { 25%, 75% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+@keyframes hint-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes reveal-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes verdict-in { from { opacity: 0; transform: translateY(5px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes shine { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 .choice.pop, .chip.bump, #e-rank.pop { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+.lvlchip.pop { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
 .card.shake { animation: shake .4s; }
 .frame.flash svg { animation: mapflash .9s ease-out; }
+.screen-enter { animation: screen-in .32s ease-out both; }
+.round-enter { animation: round-in .28s ease-out both; }
+.frame.map-enter { animation: map-in .34s ease-out both; }
+.hintline.hint-enter { animation: hint-in .24s ease-out both; }
+.choice.choice-enter:nth-child(2) { animation-delay: .04s; }
+.choice.choice-enter:nth-child(3) { animation-delay: .08s; }
+.choice.choice-enter:nth-child(4) { animation-delay: .12s; }
+.choice.choice-enter:nth-child(5) { animation-delay: .16s; }
+.choice.choice-enter:nth-child(6) { animation-delay: .20s; }
 .floatfx { position: fixed; z-index: 75; pointer-events: none; transform: translate(-50%, 0); white-space: nowrap; font: 800 1.6rem var(--f-display); color: var(--sun); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; animation: floatup 1.2s ease-out forwards; }
 .finale { display: inline-block; margin: 0 0 12px; padding: 6px 18px; border: 3px solid var(--ink); border-radius: 14px; background: var(--sun); color: var(--ink); font: 800 1rem var(--f-display); text-transform: uppercase; letter-spacing: .04em; box-shadow: 0 4px 0 var(--ink); transform: rotate(-3deg); }
 .finale.stamp { animation: stamp .6s cubic-bezier(.2, .9, .3, 1.2) both; }
@@ -303,7 +354,7 @@ pre { margin: 0; padding: 12px; border-radius: 14px; background: var(--ground); 
 .finale.rec { background: var(--good-strong); margin-left: 6px; }
 #screen-end .recap li { animation: rowin .45s both; }
 #screen-end .recap li:nth-child(1) { animation-delay: .15s; } #screen-end .recap li:nth-child(2) { animation-delay: .27s; } #screen-end .recap li:nth-child(3) { animation-delay: .39s; } #screen-end .recap li:nth-child(4) { animation-delay: .51s; } #screen-end .recap li:nth-child(5) { animation-delay: .63s; }
-@media (prefers-reduced-motion: reduce) { .choice.pop, .chip.bump, #e-rank.pop, .card.shake, .frame.flash svg, .finale.stamp, .finale.gold, #screen-end .recap li, .timer-chip { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .choice.pop, .chip.bump, .lvlchip.pop, #e-rank.pop, .card.shake, .frame.flash svg, .finale.stamp, .finale.gold, #screen-end .recap li, .bonus-timer, .screen-enter, .round-enter, .map-enter, .choice-enter, .choice.ok, .choice.ko, .hint-enter, .reveal-enter, .verdict-enter { animation: none !important; } }
 
 /* Partage du résultat */
 a.btn { display: inline-flex; align-items: center; text-decoration: none; }
@@ -390,14 +441,31 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 
 /* HUD — étape 2 : séparation lisible entre suivi de partie et commandes */
+.home-page .wrap { max-width:1120px; padding-top:22px; padding-bottom:40px; }
+.home-page .top { align-items:center; justify-content:flex-start; padding-bottom:0; }
+.home-page .hud { display:none; }
+.home-page .grid.home-layout { display:block; max-width:790px; margin:clamp(42px,9vh,106px) auto 0; }
+.home-page .grid.home-layout .mapcol { display:none; }
+.home-page .grid.home-layout > section:last-child { width:100%; min-width:0; }
+@media (max-width:600px) {
+  .home-page .wrap { padding-left:max(20px,env(safe-area-inset-left,0px)); padding-right:max(20px,env(safe-area-inset-right,0px)); }
+  .home-page .grid.home-layout { margin-top:clamp(34px,7vh,60px); }
+  .home-page .start-card h2 { margin-bottom:22px; font-size:clamp(2rem,9vw,3rem); }
+  .home-page .start-settings { gap:10px 12px; margin-bottom:20px; }
+  .home-page .start-modes { grid-template-columns:1fr 1fr; gap:8px; }
+  .home-page .start-mode { min-height:96px; padding:16px 12px; }
+  .home-page .start-mode strong { font-size:.9rem; }
+  .home-page .start-arrow { right:12px; }
+}
 .top { align-items: flex-start; }
 .hud { flex: 1 1 620px; min-width: 0; justify-content: flex-end; gap: 10px; }
 .hud-stats, .hud-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
 .hud-stats { padding: 5px; border: 1px solid rgba(255,255,255,.28); border-radius: var(--radius-pill); background: rgba(5,20,70,.16); }
 .hud-stats .chip { border-color: transparent; background: rgba(255,255,255,.10); }
-.timer-chip { min-width: 116px; justify-content: center; border: 2px solid var(--ink) !important; background: var(--sun) !important; color: var(--ink) !important; font-size: 1.08rem; box-shadow: 0 3px 0 var(--ink); animation: timer-pulse 1s ease-in-out infinite; }
-.timer-chip b { color: var(--ink); font-size: 1.28rem; }
-.timer-chip.urgent { background: var(--bad-strong) !important; animation-duration: .55s; }
+.bonus-timer { display:flex; align-items:center; justify-content:space-between; gap:18px; width:max-content; max-width:100%; margin:0 0 16px; padding:9px 16px; border:3px solid #b42318; border-radius:14px; background:#fff0ee; color:#b42318; font:800 1rem var(--f-display); box-shadow:0 4px 0 #b42318; }
+.bonus-timer b { color:#b42318; font:900 1.8rem/1 var(--f-display); font-variant-numeric:tabular-nums; }
+.bonus-timer.urgent { background:#b42318; color:#fff; animation:timer-pulse .55s ease-in-out infinite; }
+.bonus-timer.urgent b { color:#fff; }
 @keyframes timer-pulse { 50% { transform: scale(1.06); } }
 .carto-progress #carto-time { margin-left:auto; color:var(--ink); font-weight:800; }
 .carto-progress #carto-time.urgent { color:var(--bad); }
@@ -454,7 +522,6 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: none; box
         <span class="chip">Manche <b id="ui-round">–</b></span>
         <span class="chip">Score <b id="ui-score">0</b></span>
         <span class="chip">Série <b id="ui-streak">0</b></span>
-        <span class="chip timer-chip" id="timer-chip" hidden aria-live="polite">⏱ <b id="ui-time">30 s</b></span>
       </div>
       <div class="hud-tools" role="group" aria-label="Préférences et profil">
         <label class="chip palette-chip" for="palette">Palette
@@ -497,34 +564,36 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: none; box
 
     <section aria-live="polite">
       <!-- Accueil -->
-      <div class="card" id="screen-start" data-mark="?">
-        <p class="eyebrow">Jeu de cartes</p>
+      <div class="card start-card" id="screen-start" data-mark="?">
         <h2>Lisez la carte, trouvez le sujet.</h2>
-        <p class="lead">Chaque manche montre une carte sans titre ni légende, en dégradé de couleurs ou en points. Vous devez reconnaître ce qu'elle mesure parmi plusieurs propositions.</p>
-        <div class="modes">
-          <button class="modecard primary" id="go-daily" type="button"><strong>Défi du jour</strong><span id="daily-sub">Mêmes cartes pour tous</span></button>
-          <button class="modecard" id="go-free" type="button"><strong>Partie libre</strong><span>Tirage aléatoire</span></button>
-        </div>
-        <div class="row" style="margin-bottom:10px">
-          <span class="muted">Pays</span>
-          <div class="seg" role="group" aria-label="Pays">
-            <button type="button" data-country="fr" aria-pressed="true">France</button>
-            <button type="button" data-country="us" aria-pressed="false">États-Unis</button>
+        <div class="start-settings" aria-label="Paramètres de partie">
+          <div class="start-setting">
+            <span class="start-setting-label">Pays</span>
+            <div class="seg" role="group" aria-label="Pays">
+              <button type="button" data-country="fr" aria-pressed="true">France</button>
+              <button type="button" data-country="us" aria-pressed="false">États-Unis</button>
+            </div>
+          </div>
+          <div class="start-setting">
+            <span class="start-setting-label">Difficulté</span>
+            <div class="seg" role="group" aria-label="Difficulté">
+              <button type="button" id="diff-normal" aria-pressed="true">Normal · 4 choix</button>
+              <button type="button" id="diff-expert" aria-pressed="false">Expert · 6 choix ×1,5</button>
+            </div>
           </div>
         </div>
-        <div class="row">
-          <span class="muted">Difficulté</span>
-          <div class="seg" role="group" aria-label="Difficulté">
-            <button type="button" id="diff-normal" aria-pressed="true">Normal · 4 choix</button>
-            <button type="button" id="diff-expert" aria-pressed="false">Expert · 6 choix ×1,5</button>
-          </div>
+        <div class="modes start-modes">
+          <button class="modecard primary start-mode" id="go-daily" type="button">
+            <strong>Défi du jour <span class="start-arrow" aria-hidden="true">→</span></strong>
+            <span id="daily-sub">Mêmes cartes pour tous</span>
+          </button>
+          <button class="modecard secondary start-mode" id="go-free" type="button">
+            <strong>Partie libre <span class="start-arrow" aria-hidden="true">→</span></strong>
+            <span>Tirage aléatoire</span>
+          </button>
         </div>
-        <div class="rules">
-          <span><b>100 points</b> par manche, <b>−20</b> par indice (3 au maximum), 40 points minimum si la réponse est juste.</span>
-          <span><b>Indice 1</b> la famille du thème · <b>Indice 2</b> l'échelle et les valeurs extrêmes · <b>Indice 3</b> deux mauvaises réponses retirées.</span>
-          <span><b>Une question surprise</b> lance un chrono de 30 secondes : à zéro, la manche est comptée comme incorrecte.</span>
-          <span id="best-line">Touches : A à F pour répondre, H pour un indice.</span>
-        </div>
+        <p class="start-best" id="best-line" hidden></p>
+        <button class="start-help" id="open-rules" type="button"><span class="start-help-icon" aria-hidden="true">i</span><span>Comment compter les points ?</span></button>
       </div>
 
       <!-- Manche -->
@@ -532,6 +601,9 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: none; box
         <div class="qhead">
           <span class="pill acc" id="q-kind"></span>
           <span class="pill" id="q-diff"></span>
+        </div>
+        <div class="bonus-timer" id="timer-chip" hidden aria-live="polite" aria-atomic="true">
+          <span>⏱ Temps restant</span><b id="ui-time">30 s</b>
         </div>
         <h2 id="q-title">Que représente cette carte ?</h2>
         <p class="lead" id="q-sub" style="margin-bottom:12px"></p>
@@ -621,6 +693,28 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: none; box
   
 </div>
 
+
+<!-- Aide contextuelle sur les règles -->
+<div class="overlay" id="rules-overlay" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <header>
+      <h3 id="rules-title">Règles du jeu</h3>
+      <button class="btn-ghost" id="close-rules" type="button">Fermer</button>
+    </header>
+    <div class="body">
+      <p>Une partie comprend <strong>5 manches</strong>. Chaque bonne réponse rapporte 100 points, ou 150 en mode expert.</p>
+      <p>Vous pouvez utiliser jusqu'à 3 indices :</p>
+      <ul>
+        <li><strong>Indice 1</strong> : révèle la famille du thème.</li>
+        <li><strong>Indice 2</strong> : révèle l'échelle et les valeurs extrêmes.</li>
+        <li><strong>Indice 3</strong> : retire deux mauvaises réponses.</li>
+      </ul>
+      <p>Chaque indice coûte 20 points (30 en expert). Une bonne réponse rapporte au minimum 40 points (60 en expert).</p>
+      <p>Une question bonus est chronométrée : vous avez 30 secondes pour répondre.</p>
+      <p>Raccourcis clavier : <strong>A à F</strong> pour répondre, <strong>H</strong> pour demander un indice.</p>
+    </div>
+  </section>
+</div>
 
 <!-- Profil, succès et classement local -->
 <div class="overlay" id="profile-overlay" hidden>
@@ -1482,7 +1576,16 @@ function buildChoices(theme, n, rng){
   while (pool.length < n - 1) pool.push(rest.shift());
   return shuffle([theme, ...pool], rng);
 }
-function show(id){ ['screen-start', 'screen-play', 'screen-end', 'screen-cartographer'].forEach(s => $(s).hidden = s !== id); }
+function show(id){
+  ['screen-start', 'screen-play', 'screen-end', 'screen-cartographer'].forEach(s => {
+    const el = $(s), visible = s === id;
+    el.hidden = !visible;
+    if (visible) restartAnim(el, 'screen-enter');
+  });
+  const isHome = id === 'screen-start';
+  document.querySelector('.grid').classList.toggle('home-layout', isHome);
+  document.body.classList.toggle('home-page', isHome);
+}
 function updateHud(){
   $('ui-round').textContent = G.round ? `${G.round}/${ROUNDS}` : '–';
   $('ui-score').textContent = G.score;
@@ -1503,6 +1606,8 @@ function loadRound(){
   const item = G.deck[G.round - 1];
   const theme = item.theme;
   stopRoundTimer();
+  if (G.round > 1) restartAnim($('screen-play'), 'round-enter');
+  restartAnim($('frame'), 'map-enter');
   R = { theme, mode: item.mode, timed: G.round === G.timedRound, hints: 0, answered: false, out: new Set(), rng: item.rng,
         choices: buildChoices(theme, G.expert ? 6 : 4, item.rng) };
   clearHighlights();
@@ -1526,6 +1631,7 @@ function loadRound(){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'choice'; b.dataset.id = c.id;
     b.innerHTML = `<span class="k">${'ABCDEF'[i]}</span><span class="t">${c.title}</span><code>${c.tag}</code>`;
+    b.classList.add('choice-enter');
     b.addEventListener('click', () => answer(c.id));
     box.appendChild(b);
   });
@@ -1546,6 +1652,7 @@ function addHint(label, html){
   el.className = 'hintline';
   el.innerHTML = `<b>${label}</b><span>${html}</span>`;
   $('hints').appendChild(el);
+  restartAnim(el, 'hint-enter');
 }
 function useHint(){
   if (!R || R.answered || R.hints >= 3) return;
@@ -1579,6 +1686,7 @@ function answer(id){
   updateHud();
   document.querySelectorAll('.choice').forEach(b => {
     b.disabled = true;
+    if (b.dataset.id === id) b.classList.add('selected');
     if (b.dataset.id === t.id) b.classList.add('ok');
     else if (b.dataset.id === id) b.classList.add('ko');
     else b.classList.add('out');
@@ -1586,6 +1694,7 @@ function answer(id){
   const v = $('r-verdict');
   v.className = 'verdict ' + (ok ? 'ok' : 'ko');
   v.textContent = ok ? `Bien vu, +${pts} pts` : id === '__timeout__' ? 'Temps écoulé, 0 pt' : 'Raté, 0 pt';
+  restartAnim(v, 'verdict-enter');
   $('r-title').textContent = t.title;
   $('r-tag').textContent = t.tag;
   $('r-unit').textContent = `${t.unit} · source : ${t.src}`;
@@ -1599,6 +1708,7 @@ function answer(id){
   $('btn-next').firstElementChild.textContent = G.round >= ROUNDS ? 'Voir le bilan' : 'Manche suivante';
   $('actions').hidden = true;
   $('reveal').hidden = false;
+  restartAnim($('reveal'), 'reveal-enter');
   showLegend(t, R.mode, true);
   $('btn-next').focus({ preventScroll: false });
   fxAnswer(ok, pts);
@@ -1905,6 +2015,7 @@ async function xpSequence(res){
     }
   }
   const fin=lvlInfo(res.after); setSub(fin.level,fin.into,fin.need); renderLevelUi();
+  if(fin.level>i0.level)restartAnim($('lvl-chip'),'pop');
 }
 
 function endGame(){
@@ -1942,7 +2053,8 @@ function refreshStart(){
   try { const d = JSON.parse(store(k) || 'null'); if (d) sub = `Déjà joué : ${d.score}/${d.max} · rejouer`; } catch (e) {}
   $('daily-sub').textContent = sub;
   const best = store('cm-best-' + (G.expert ? 'x' : 'n') + cs());
-  $('best-line').textContent = (best ? `Meilleur score (${G.expert ? 'expert' : 'normal'}) : ${best}. ` : '') + 'Touches : A à F pour répondre, H pour un indice.';
+  $('best-line').hidden = !best;
+  $('best-line').textContent = best ? `Meilleur score ${G.expert ? 'expert' : 'normal'} : ${best} pts` : '';
 }
 function goHome(){
   stopRoundTimer();
@@ -2043,6 +2155,10 @@ function bindUi(){
   });
   document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', () => { b._node = $(b.dataset.src); copy(b._node.textContent, b); }));
   $('open-data').addEventListener('click', () => { $('data-overlay').hidden = false; $('close-data').focus(); });
+  const closeRules = () => { $('rules-overlay').hidden = true; $('open-rules').focus(); };
+  $('open-rules').addEventListener('click', () => { $('rules-overlay').hidden = false; $('close-rules').focus(); });
+  $('close-rules').addEventListener('click', closeRules);
+  $('rules-overlay').addEventListener('click', e => { if (e.target === $('rules-overlay')) closeRules(); });
   $('open-profile').addEventListener('click',openProfile);
   $('close-profile').addEventListener('click',closeProfile);
   $('profile-overlay').addEventListener('click',e=>{if(e.target===$('profile-overlay'))closeProfile();});
@@ -2062,6 +2178,7 @@ function bindUi(){
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !$('profile-overlay').hidden) return closeProfile();
     if (e.key === 'Escape' && !$('data-overlay').hidden) return closeData();
+    if (e.key === 'Escape' && !$('rules-overlay').hidden) return closeRules();
     if (e.key === 'Escape' && !$('map-info-pop').hidden) { $('map-info-pop').hidden=true; $('map-info-toggle').setAttribute('aria-expanded','false'); return; }
     if (e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
     if ($('screen-play').hidden || !R || R.answered) return;
