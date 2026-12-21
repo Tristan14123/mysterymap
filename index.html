@@ -255,6 +255,36 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .choice { grid-template-columns: 34px minmax(0,1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* ===== Niveaux / XP ===== */
+.lvlchip { cursor:pointer; align-items:center; font-family:inherit; color:var(--on-bg); }
+.lvlchip .mini { position:relative; width:46px; height:8px; border-radius:99px; background:rgba(255,255,255,.28); overflow:hidden; align-self:center; }
+.lvlchip .mini i { position:absolute; inset:0 auto 0 0; width:0; background:var(--sun); border-radius:99px; transition:width .5s cubic-bezier(.3,1,.4,1); }
+.xp-panel { margin:16px 0 4px; padding:14px; border:3px solid var(--ink); border-radius:18px; background:var(--ground); position:relative; overflow:hidden; }
+.xp-head { display:flex; align-items:center; gap:12px; }
+.lvl-badge { flex:none; width:54px; height:54px; display:grid; place-items:center; border:3px solid var(--ink); border-radius:50%; background:var(--sun); color:var(--ink); font:800 1.5rem var(--f-display); box-shadow:0 4px 0 var(--ink); font-variant-numeric:tabular-nums; }
+.xp-meta { min-width:0; flex:1; }
+.xp-rank { font:800 1rem var(--f-display); color:var(--ink); line-height:1.15; }
+.xp-sub { font:600 .74rem var(--f-mono); color:var(--muted); margin-top:2px; }
+.xp-gain { font:800 1.15rem var(--f-display); color:var(--ink); background:var(--sun); border:2px solid var(--ink); border-radius:999px; padding:2px 11px; font-variant-numeric:tabular-nums; opacity:0; transform:scale(.7); }
+.xp-gain.on { opacity:1; transform:none; animation:pop .5s cubic-bezier(.3,1.6,.5,1); }
+.xp-bar { position:relative; margin-top:12px; height:20px; border:3px solid var(--ink); border-radius:99px; background:#fff; overflow:hidden; }
+.xp-bar i { position:absolute; inset:0 auto 0 0; width:0%; background:linear-gradient(180deg,#ffe27a,var(--sun) 55%,#f5a800); border-radius:99px; }
+.xp-bar i::after { content:""; position:absolute; inset:2px 6px auto 6px; height:4px; border-radius:99px; background:rgba(255,255,255,.65); }
+.xp-bar.flash { animation:xpflash .7s ease-out; }
+@keyframes xpflash { 0%{box-shadow:0 0 0 0 rgba(255,201,51,.9)} 100%{box-shadow:0 0 0 18px rgba(255,201,51,0)} }
+.xp-lines { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:3px; font-size:.78rem; }
+.xp-lines li { display:flex; justify-content:space-between; gap:10px; opacity:0; transform:translateY(4px); transition:opacity .3s, transform .3s; }
+.xp-lines li.on { opacity:1; transform:none; }
+.xp-lines b { font:700 .78rem var(--f-mono); }
+.lvlup { position:fixed; inset:0; z-index:60; display:grid; place-items:center; pointer-events:none; }
+.lvlup[hidden] { display:none; }
+.lvlup > div { padding:18px 32px; border:4px solid var(--ink); border-radius:24px; background:var(--sun); color:var(--ink); text-align:center; box-shadow:0 10px 0 var(--ink); animation:stamp .7s cubic-bezier(.2,1.6,.4,1) both; }
+.lvlup b { display:block; font:800 clamp(1.6rem,8vw,2.4rem) var(--f-display); text-transform:uppercase; line-height:1; }
+.lvlup span { display:block; margin-top:6px; font:700 .95rem var(--f-display); }
+.lvlbox { display:flex; align-items:center; gap:12px; padding:12px; border:2px solid var(--ink); border-radius:16px; background:var(--ground); }
+.lvlbox .xp-bar { margin-top:8px; height:14px; border-width:2px; }
+.leader-list .lv { display:inline-block; margin-right:5px; padding:0 6px; border-radius:99px; background:var(--sun); color:var(--ink); font:800 .66rem var(--f-mono); }
+@media (prefers-reduced-motion: reduce) { .xp-gain.on, .xp-bar.flash, .lvlup > div { animation:none !important; } .xp-lines li { transition:none; } }
 </style>
 
 <div class="wrap">
@@ -279,6 +309,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
       </label>
       <button class="btn-ghost" id="open-data" type="button">Données</button>
       <button class="btn-ghost" id="sound-toggle" type="button" aria-pressed="true" aria-label="Son activé" title="Activer ou couper le son">🔊</button>
+      <button class="chip lvlchip" id="lvl-chip" type="button" aria-label="Mon niveau"><span>Niv.</span> <b id="lvl-n">1</b><span class="mini"><i id="lvl-fill"></i></span></button>
       <button class="profile-btn" id="open-profile" type="button">🏆 Profil & succès</button>
     </div>
   </header>
@@ -382,6 +413,16 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
         <div class="big"><span id="e-score">0</span> <small id="e-max"></small></div>
         <h2 style="margin-top:8px" id="e-rank"></h2>
         <ul class="recap" id="e-recap"></ul>
+        <div class="xp-panel" id="xp-panel" aria-live="polite">
+          <div class="xp-head">
+            <div class="lvl-badge" id="xp-lvl">1</div>
+            <div class="xp-meta"><div class="xp-rank" id="xp-rank">Fond de carte</div><div class="xp-sub" id="xp-sub">0 / 100 XP</div></div>
+            <div class="xp-gain" id="xp-gain">+0 XP</div>
+          </div>
+          <div class="xp-bar" id="xp-bar"><i id="xp-fill"></i></div>
+          <ul class="xp-lines" id="xp-lines"></ul>
+        </div>
+        <div class="lvlup" id="lvlup" hidden><div><b id="lvlup-t">Niveau 2 !</b><span id="lvlup-r"></span></div></div>
         <pre class="share" id="e-share"></pre>
         <div class="sharebox">
           <button class="btn solid wide" id="btn-share" type="button">Partager mon résultat</button>
@@ -416,6 +457,10 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
       <label class="profile-field" for="player-name">Mon pseudonyme
         <input id="player-name" type="text" maxlength="20" autocomplete="nickname" placeholder="Cartographe">
       </label>
+      <div class="lvlbox" id="profile-level">
+        <div class="lvl-badge" id="pl-lvl">1</div>
+        <div class="xp-meta"><div class="xp-rank" id="pl-rank">Fond de carte</div><div class="xp-sub" id="pl-sub"></div><div class="xp-bar"><i id="pl-fill"></i></div></div>
+      </div>
       <div class="profile-grid" aria-live="polite">
         <div class="profile-stat"><b id="stat-games">0</b><span>Parties</span></div>
         <div class="profile-stat"><b id="stat-best">0</b><span>Meilleur score</span></div>
@@ -431,9 +476,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
           <span class="muted">Sur cet appareil uniquement</span>
         </div>
         <div class="leader-tabs" role="group" aria-label="Période du classement">
-          <button type="button" data-period="today" aria-pressed="true">Aujourd'hui</button>
+          <button type="button" data-period="all" aria-pressed="true">Meilleurs scores</button>
           <button type="button" data-period="week" aria-pressed="false">Cette semaine</button>
-          <button type="button" data-period="all" aria-pressed="false">Général</button>
+          <button type="button" data-period="today" aria-pressed="false">Aujourd'hui</button>
         </div>
         <ol class="leader-list" id="leader-list" style="margin-top:9px"></ol>
         <p class="muted" id="leader-note">Les scores sont conservés dans le navigateur. Le classement mondial nécessitera la connexion à Supabase.</p>
@@ -496,12 +541,12 @@ let currentLeaderPeriod='today';
 async function loadRemoteLeaderboard(period){
   currentLeaderPeriod=period; const note=$('leader-note');
   if(!await initCloud()){note.textContent='Classement local : scores visibles uniquement sur cet appareil. Configure Supabase pour activer le classement mondial.';return;}
-  note.textContent='Classement mondial · connexion active'; let q=cloudClient.from('game_scores').select('user_id,username,score,max_score,score_percent,game_mode,expert,played_on').order('score_percent',{ascending:false}).limit(100);
+  note.textContent='Classement mondial · connexion active'; let q=cloudClient.from('game_scores').select('user_id,username,score,max_score,score_percent,game_mode,expert,played_on').order('score',{ascending:false}).limit(200);
   if(period==='today')q=q.eq('played_on',parisDate());
   if(period==='week'){const d=new Date(parisDate()+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));q=q.gte('played_on',d.toISOString().slice(0,10));}
   const {data,error}=await q; if(error){note.textContent='Impossible de charger le classement mondial. Vérifie les paramètres Supabase.';console.warn(error);return;}
-  const bestByPlayer=new Map(); (data||[]).forEach(r=>{const prev=bestByPlayer.get(r.user_id);if(!prev || Number(r.score_percent)>Number(prev.score_percent))bestByPlayer.set(r.user_id,r);});
-  const ranked=[...bestByPlayer.values()].sort((a,b)=>Number(b.score_percent)-Number(a.score_percent)||b.score-a.score).slice(0,10);
+  const bestByPlayer=new Map(); (data||[]).forEach(r=>{const prev=bestByPlayer.get(r.user_id);if(!prev || Number(r.score)>Number(prev.score))bestByPlayer.set(r.user_id,r);});
+  const ranked=[...bestByPlayer.values()].sort((a,b)=>Number(b.score)-Number(a.score)||Number(b.score_percent)-Number(a.score_percent)).slice(0,10);
   $('leader-list').innerHTML=ranked.length?ranked.map((r,i)=>`<li><span class="place">#${i+1}</span><span>${safeText(r.username)} <small class="muted">${r.game_mode==='daily'?'Défi du jour':'Partie libre'}${r.expert?' · expert':''}</small></span><span class="points">${r.score}/${r.max_score}</span></li>`).join(''):'<li style="display:block;text-align:center;color:var(--muted)">Aucun score pour cette période.</li>';
 }
 /* ================= Utilitaires ================= */
@@ -1087,7 +1132,7 @@ function notifyAchievement(items){
 const _notifyAchievement = notifyAchievement;
 notifyAchievement = function(items){
   if (!items || !items.length) return;
-  setTimeout(() => { SND.ach(); FX.burst(FX.w / 2, FX.h - 70, 44, { dir: -Math.PI / 2, spread: 1.5, power: 10 }); _notifyAchievement(items); }, 2600);
+  setTimeout(() => { SND.ach(); FX.burst(FX.w / 2, FX.h - 70, 44, { dir: -Math.PI / 2, spread: 1.5, power: 10 }); _notifyAchievement(items); }, window.ACH_DELAY || 2600);
 };
 function recordFinishedGame(){
   const p=readProgress(), date=parisDate(), name=(readProfile().name||'Cartographe').trim().slice(0,20)||'Cartographe';
@@ -1109,16 +1154,17 @@ function recordFinishedGame(){
   p.bestStreak=Math.max(p.bestStreak,G.best||0);
   if(G.expert && perfect)p.expertPerfect++;
   p.days=[...new Set([...p.days,date])].sort(); p.bestDailyStreak=Math.max(p.bestDailyStreak,dayStreak(p.days));
-  p.records.push({name,date,score:G.score,max,kind:G.kind,expert:G.expert,at:Date.now()});
+  p.records.push({name,date,score:G.score,max,kind:G.kind,expert:G.expert,lvl:lvlInfo(readXP()).level,at:Date.now()});
   p.records=p.records.slice(-200);
   const newly=[];
   ACHIEVEMENTS.forEach(a=>{if(!p.unlocked.includes(a.id)&&a.test(p)){p.unlocked.push(a.id);newly.push(a);}});
   writeProgress(p); renderProfile(); notifyAchievement(newly);
   syncRemoteScore({name,date,score:G.score,max,kind:G.kind,expert:G.expert});
 }
-function renderProfile(period='today'){
+function renderProfile(period='all'){
   const p=readProgress(), name=readProfile().name||'Cartographe';
   $('player-name').value=name;
+  renderLevelUi();
   $('stat-games').textContent=p.games;
   $('stat-best').textContent=p.best;
   $('stat-achievements').textContent=`${p.unlocked.length}/${ACHIEVEMENTS.length}`;
@@ -1127,9 +1173,9 @@ function renderProfile(period='today'){
   const now=new Date(parisDate()+'T12:00:00+01:00');
   const monday=new Date(now); monday.setDate(now.getDate()-((now.getDay()+6)%7)); const weekStart=monday.toLocaleDateString('fr-CA');
   let rows=p.records.filter(r=>period==='today'?r.date===parisDate():period==='week'?r.date>=weekStart:true);
-  const bestByPlayer=new Map(); rows.forEach(r=>{const k=r.name.toLowerCase(),prev=bestByPlayer.get(k);if(!prev || r.score/r.max>prev.score/prev.max)bestByPlayer.set(k,r);});
-  rows=[...bestByPlayer.values()].sort((a,b)=>b.score/b.max-a.score/a.max || b.score-a.score || b.at-a.at).slice(0,10);
-  $('leader-list').innerHTML=rows.length?rows.map((r,i)=>`<li><span class="place">#${i+1}</span><span>${safeText(r.name)} <small class="muted">${r.kind==='daily'?'Défi du jour':'Partie libre'}${r.expert?' · expert':''}</small></span><span class="points">${r.score}/${r.max}</span></li>`).join(''):'<li style="display:block;text-align:center;color:var(--muted)">Aucun score pour cette période.</li>';
+  const bestByPlayer=new Map(); rows.forEach(r=>{const k=r.name.toLowerCase(),prev=bestByPlayer.get(k);if(!prev || r.score>prev.score || (r.score===prev.score && r.score/r.max>prev.score/prev.max))bestByPlayer.set(k,r);});
+  rows=[...bestByPlayer.values()].sort((a,b)=>b.score-a.score || b.score/b.max-a.score/a.max || b.at-a.at).slice(0,10);
+  $('leader-list').innerHTML=rows.length?rows.map((r,i)=>`<li><span class="place">#${i+1}</span><span>${r.lvl?`<em class="lv" style="font-style:normal">N${r.lvl}</em>`:''}${safeText(r.name)} <small class="muted">${r.kind==='daily'?'Défi du jour':'Partie libre'}${r.expert?' · expert':''}</small></span><span class="points">${r.score}/${r.max}</span></li>`).join(''):'<li style="display:block;text-align:center;color:var(--muted)">Aucun score pour cette période.</li>';
   loadRemoteLeaderboard(period);
 }
 function openProfile(){renderProfile();$('profile-overlay').hidden=false;$('player-name').focus();}
@@ -1158,6 +1204,7 @@ function updateHud(){
   $('ui-streak').textContent = G.streak;
 }
 function startGame(kind){
+  xpToken++; $('lvlup').hidden = true;
   fxStart();
   G.kind = kind;
   G.seed = kind === 'daily' ? hashStr('cm-' + (CC === 'fr' ? '' : CC + '-') + parisDate()) : Math.floor(Math.random() * 2 ** 31);
@@ -1333,6 +1380,7 @@ const SND = (() => {
       if (clean){ tone(N(sh + 19), .28, .3, 'sine', .12); tone(N(sh + 28), .34, .4, 'sine', .09); }
     },
     wrong(){ tone(220, 0, .2, 'sine', .28, 160); tone(165, .13, .3, 'sine', .24, 110); noise(0, .12, 320, 120, .08); },
+    levelup(){ run([0, 4, 7, 12, 16, 19, 24], .075, 'triangle', .26, .32); [12, 16, 19, 24].forEach((s, k) => tone(N(s), .55 + k * .02, 1.2, 'sine', .13)); noise(0, .35, 400, 4000, .06); },
     count(i){ tone(620 + i * 22, 0, .03, 'square', .045); },
     ach(){ run([0, 4, 7, 12, 16], .09, 'triangle', .22, .25); [12, 16, 19].forEach(s => tone(N(s), .5, .9, 'sine', .14)); },
     finale(level, record){
@@ -1480,6 +1528,91 @@ function updateShareLinks(){
   $('sh-fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + e(SHARE_URL) + '&quote=' + e(text);
   $('share-status').textContent = '';
 }
+
+/* ================= Niveaux & XP ================= */
+const XP_KEY='mm-xp-v1', LEVEL_MAX=100;
+const xpNeed=n=>Math.round(100*Math.pow(n,1.3));
+function lvlInfo(total){ let l=1,r=total; while(l<LEVEL_MAX && r>=xpNeed(l)){r-=xpNeed(l);l++;} return {level:l,into:l>=LEVEL_MAX?xpNeed(l):r,need:xpNeed(l),total}; }
+const RANKS=[[1,'Fond de carte'],[3,'Stagiaire SIG'],[6,'Géomaticien'],[10,'Cartographe'],[15,'Topographe'],[20,'Géographe'],[30,'Explorateur'],[40,'Maître cartographe'],[50,'Légende'],[75,'Atlas vivant'],[100,'Mystère absolu']];
+function rankName(l){ let n=RANKS[0][1]; RANKS.forEach(([lv,t])=>{ if(l>=lv)n=t; }); return n; }
+function readXP(){ return Math.max(0,Math.round(Number(store(XP_KEY))||0)); }
+function renderLevelUi(){
+  const i=lvlInfo(readXP()), pct=Math.round(i.into/i.need*100);
+  $('lvl-n').textContent=i.level; $('lvl-fill').style.width=pct+'%';
+  $('pl-lvl').textContent=i.level; $('pl-rank').textContent=rankName(i.level);
+  $('pl-sub').textContent=i.level>=LEVEL_MAX?'Niveau maximum':`${i.into} / ${i.need} XP · ${i.need-i.into} pour le niveau ${i.level+1}`;
+  $('pl-fill').style.width=pct+'%';
+}
+function awardXP(isRecord){
+  const daily=G.kind==='daily', perfect=G.results.length===ROUNDS&&G.results.every(r=>r.ok&&!r.hints);
+  const lines=[]; lines.push({t:daily?'Score du défi × 2':'Score de la partie',xp:G.score*(daily?2:1)});
+  if(daily){ const k='mm-xp-daily-'+parisDate(); if(!store(k)){ store(k,'1'); lines.push({t:'Défi du jour terminé',xp:150}); } }
+  if(perfect) lines.push({t:'Partie parfaite',xp:100});
+  if(isRecord) lines.push({t:'Nouveau record',xp:50});
+  if(G.expert) lines.push({t:'Mode expert',xp:50});
+  const gain=lines.reduce((n,l)=>n+l.xp,0), before=readXP();
+  store(XP_KEY,String(before+gain));
+  return {lines,gain,before,after:before+gain};
+}
+let xpToken=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function xpPlan(res){
+  const segs=[]; let a=lvlInfo(res.before), gain=res.gain, guard=0;
+  while(gain>0 && guard++<200){
+    if(a.level>=LEVEL_MAX){ break; }
+    const room=a.need-a.into, take=Math.min(gain,room), up=take>=room;
+    segs.push({level:a.level,from:a.into/a.need,to:(a.into+take)/a.need,up,need:a.need,into:a.into,take});
+    gain-=take; a=up?{level:a.level+1,into:0,need:xpNeed(a.level+1)}:{level:a.level,into:a.into+take,need:a.need};
+  }
+  const fast=segs.length>3, pause=REDUCED?100:(fast?800:1500);
+  const segDur=sg=>REDUCED?60:Math.round(fast?350+(sg.to-sg.from)*300:500+Math.min(1,(sg.to-sg.from))*800);
+  const total=segs.reduce((n,sg)=>n+segDur(sg)+(sg.up?pause:0),0)+(res.lines.length*(REDUCED?0:260));
+  return {segs,segDur,total,pause};
+}
+async function xpSequence(res){
+  const token=++xpToken, alive=()=>token===xpToken;
+  const i0=lvlInfo(res.before), plan=xpPlan(res);
+  const fill=$('xp-fill'), bar=$('xp-bar'), gainEl=$('xp-gain'), lines=$('xp-lines');
+  const setLevel=(l)=>{ $('xp-lvl').textContent=l; $('xp-rank').textContent=rankName(l); };
+  const setSub=(l,into,need)=>{ $('xp-sub').textContent=l>=LEVEL_MAX?'Niveau maximum':`${into} / ${need} XP`; };
+  fill.style.width=(i0.into/i0.need*100)+'%'; setLevel(i0.level); setSub(i0.level,i0.into,i0.need);
+  gainEl.classList.remove('on'); gainEl.textContent='+0 XP';
+  lines.innerHTML=res.lines.map(l=>`<li><span>${safeText(l.t)}</span><b>+${l.xp}</b></li>`).join('');
+  await sleep(REDUCED?0:1700); if(!alive())return;
+  gainEl.classList.add('on'); gainEl.textContent='+'+res.gain+' XP';
+  [...lines.children].forEach((li,k)=>setTimeout(()=>{ if(alive())li.classList.add('on'); },REDUCED?0:k*260));
+  let tick=0;
+  for(const sg of plan.segs){
+    const dur=plan.segDur(sg), t0=performance.now();
+    await new Promise(done=>{
+      const step=now=>{
+        if(!alive())return done();
+        const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,2), p=sg.from+(sg.to-sg.from)*e;
+        fill.style.width=(p*100)+'%';
+        const cur=Math.round(sg.into+sg.take*e); setSub(sg.level,Math.min(cur,sg.need),sg.need);
+        const tk=Math.floor(k*14); if(tk>tick-1 && k<1 && !REDUCED){ SND.count(tick++); }
+        k<1?requestAnimationFrame(step):done();
+      };
+      requestAnimationFrame(step);
+    });
+    if(!alive())return;
+    fill.style.width=(sg.to*100)+'%';
+    if(sg.up){
+      const nl=sg.level+1; tick=0;
+      restartAnim(bar,'flash'); SND.levelup();
+      $('lvlup-t').textContent='Niveau '+nl+' !'; $('lvlup-r').textContent=rankName(nl);
+      $('lvlup').hidden=false;
+      if(!REDUCED){ FX.burst(FX.w/2,FX.h*.42,90,{dir:-Math.PI/2,spread:3.1,power:13}); FX.burst(FX.w*.2,FX.h*.7,40,{dir:-Math.PI/2,spread:1,power:11}); FX.burst(FX.w*.8,FX.h*.7,40,{dir:-Math.PI/2,spread:1,power:11}); }
+      setLevel(nl); restartAnim($('xp-lvl'),'pop'); setSub(nl,0,xpNeed(nl));
+      await sleep(REDUCED?100:plan.pause-200); if(!alive())return;
+      $('lvlup').hidden=true;
+      fill.style.transition='none'; fill.style.width='0%'; void fill.offsetWidth; fill.style.transition='';
+      await sleep(REDUCED?0:200); if(!alive())return;
+    }
+  }
+  const fin=lvlInfo(res.after); setSub(fin.level,fin.into,fin.need); renderLevelUi();
+}
+
 function endGame(){
   const mult = G.expert ? 1.5 : 1, max = ROUNDS * 100 * mult;
   const dateStr = parisDate().split('-').reverse().join('/');
@@ -1498,11 +1631,15 @@ function endGame(){
   const isRecord = G.score > best && best > 0;
   if (G.score > best) store('cm-best-' + (G.expert ? 'x' : 'n') + cs(), String(G.score));
   updateShareLinks();
+  const xpRes = awardXP(isRecord);
+  const xpPlanned = xpPlan(xpRes);
+  window.ACH_DELAY = 1800 + xpPlanned.total + 700;
   recordFinishedGame();
   clearHighlights();
   show('screen-end');
   refreshStart();
   fxFinale(isRecord);
+  xpSequence(xpRes);
 }
 function refreshStart(){
   const k = 'cm-daily-' + parisDate() + (G.expert ? '-x' : '') + cs();
@@ -1513,6 +1650,7 @@ function refreshStart(){
   $('best-line').textContent = (best ? `Meilleur score (${G.expert ? 'expert' : 'normal'}) : ${best}. ` : '') + 'Touches : A à F pour répondre, H pour un indice.';
 }
 function goHome(){
+  xpToken++; $('lvlup').hidden = true; renderLevelUi();
   show('screen-start');
   G.round = 0; G.score = 0; G.streak = 0; updateHud();
   $('legend').hidden = true; clearHighlights();
@@ -1614,6 +1752,8 @@ function bindUi(){
     if(cloudReady)syncCloudProfile().catch(console.warn);
     $('save-profile').textContent='Enregistré ✓'; setTimeout(()=>$('save-profile').textContent='Enregistrer le pseudonyme',1400);
   });
+  $('lvl-chip').addEventListener('click',openProfile);
+  renderLevelUi();
   document.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>renderProfile(b.dataset.period)));
 
   const closeData = () => { $('data-overlay').hidden = true; $('open-data').focus(); };
