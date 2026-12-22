@@ -523,6 +523,14 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .btn-ghost:disabled, .profile-btn:disabled, .seg button:disabled { opacity: .45; cursor: not-allowed; }
 button:focus-visible, select:focus-visible, a:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 @media (prefers-reduced-motion: reduce) { .btn-ghost, .seg button { transition: none !important; } }
+
+/* Partage du jeu */
+.share-game { display:inline-flex; align-items:center; justify-content:center; gap:7px; white-space:nowrap; }
+.share-game svg { flex:none; }
+.start-foot { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px 22px; margin-top:18px; }
+.start-foot .start-help { margin:0; }
+.share-home { padding:8px 18px; }
+@media (max-width:600px) { .hud-tools .share-hud svg { display:none; } }
 </style>
 
 <div class="wrap">
@@ -551,6 +559,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: none; box
         <button class="btn-ghost" id="open-data" type="button">Données</button>
         <button class="btn-ghost sound-btn" id="sound-toggle" type="button" aria-pressed="true" aria-label="Son activé" title="Activer ou couper le son">🔊</button>
         <button class="chip lvlchip" id="lvl-chip" type="button" aria-label="Mon niveau"><span>Niv.</span> <b id="lvl-n">1</b><span class="mini"><i id="lvl-fill"></i></span></button>
+        <button class="btn-ghost share-game share-hud" type="button" aria-label="Partager le jeu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span aria-live="polite">Partager</span></button>
         <button class="profile-btn" id="open-profile" type="button">🏆 Profil & succès</button>
       </div>
     </div>
@@ -589,6 +598,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: none; box
             <div class="seg" role="group" aria-label="Pays">
               <button type="button" data-country="fr" aria-pressed="true">France</button>
               <button type="button" data-country="us" aria-pressed="false">États-Unis</button>
+              <button type="button" data-country="jp" aria-pressed="false" hidden>Japon</button>
             </div>
           </div>
           <div class="start-setting">
@@ -611,7 +621,10 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: none; box
           </button>
         </div>
         <p class="start-best" id="best-line" hidden></p>
-        <button class="start-help" id="open-rules" type="button"><span class="start-help-icon" aria-hidden="true">i</span><span>Comment compter les points ?</span></button>
+        <div class="start-foot">
+          <button class="start-help" id="open-rules" type="button"><span class="start-help-icon" aria-hidden="true">i</span><span>Comment compter les points ?</span></button>
+          <button class="btn-ghost share-game share-home" type="button" aria-label="Partager le jeu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span aria-live="polite">Partager</span></button>
+        </div>
       </div>
 
       <!-- Manche -->
@@ -740,6 +753,18 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: none; box
       <p>En mode Géomaticien d'élite, écrivez votre réponse : elle doit partager au moins 6 lettres consécutives avec le sujet de la carte. La casse et les accents ne comptent pas.</p>
       <p>Une question bonus est chronométrée : vous avez 30 secondes pour répondre.</p>
       <p>Raccourcis clavier : <strong>A à F</strong> pour répondre, <strong>H</strong> pour demander un indice.</p>
+      <section class="seo-description">
+        <h1>MysteryMap : le jeu de quiz et d'observation sur carte</h1>
+        <p>
+          <strong>MysteryMap</strong> est un jeu de réflexion et de géographie gratuit en français. 
+          À chaque manche, une carte mystère s'affiche à l'écran : observez attentivement les formes, 
+          les frontières, les données ou les reliefs, et devinez ce qu'elle représente parmi plusieurs propositions.
+        </p>
+        <p>
+          Accessible directement sur navigateur mobile et ordinateur sans téléchargement ni inscription, 
+          MysteryMap met à l'épreuve votre culture générale et votre sens de la déduction.
+        </p>
+      </section>
     </div>
   </section>
 </div>
@@ -1270,9 +1295,43 @@ const THEMES_US = [
     "Washington D.C. dépasse 4 000 habitants au km², devant le New Jersey, le Rhode Island et le Massachusetts. L'Alaska, le Wyoming, le Montana et les Dakotas comptent moins de 5 habitants au km².",
     0, 0, {}, {"src":"Census","dec":1,"floor":0.4,"log":true,"fixed":{"DC":4300,"NJ":470,"RI":400,"MA":340,"CT":290,"MD":240,"DE":200,"NY":160,"FL":160,"OH":150,"PA":150,"CA":100,"IL":90,"VA":80,"NC":80,"HI":85,"SC":73,"IN":74,"GA":70,"MI":68,"TN":67,"NH":52,"TX":44,"KY":44,"WA":45,"WI":42,"LA":40,"AL":39,"MO":35,"MN":36,"WV":29,"AZ":25,"VT":25,"MS":24,"CO":22,"AR":22,"IA":22,"OK":21,"ME":17,"OR":17,"UT":15,"KS":14,"NV":11,"NE":10,"ID":9,"NM":7,"SD":4.2,"ND":4.3,"MT":3,"WY":2.3,"AK":0.5}}),
 ];
+/* ---- Japon : thèmes construits à partir de l'extraction OSM réelle (japon_donnees.json) ---- */
+const JP_META = {
+  convenience:['Konbini','shop=convenience','Commerce de proximité'], vending_machine:['Distributeurs automatiques','amenity=vending_machine','Commerce de proximité'],
+  shrine:['Sanctuaires shinto','religion=shinto','Patrimoine'], temple:['Temples bouddhistes','religion=buddhist','Patrimoine'],
+  public_bath:['Bains publics','amenity=public_bath','Santé et services'], hot_spring:['Sources chaudes','natural=hot_spring','Nature et plein air'],
+  volcano:['Volcans','natural=volcano','Relief'], lighthouse:['Phares','man_made=lighthouse','Littoral et mer'],
+  pharmacy:['Pharmacies','amenity=pharmacy','Santé et services'], hospital:['Hôpitaux','amenity=hospital','Santé et services'],
+  school:['Écoles','amenity=school','Culture et savoir'], university:['Universités','amenity=university','Culture et savoir'],
+  fuel:['Stations-service','amenity=fuel','Mobilité'], charging_station:['Bornes de recharge','amenity=charging_station','Mobilité'],
+  restaurant:['Restaurants','amenity=restaurant','Commerce de proximité'], toilets:['Toilettes publiques','amenity=toilets','Équipement public'],
+  post_office:['Bureaux de poste','amenity=post_office','Santé et services'], library:['Bibliothèques','amenity=library','Culture et savoir'],
+  museum:['Musées','tourism=museum','Patrimoine'], hotel:['Hôtels','tourism=hotel','Tourisme'],
+  viewpoint:['Points de vue','tourism=viewpoint','Tourisme'], station:['Gares ferroviaires','railway=station','Mobilité'],
+  peak:['Sommets nommés','natural=peak','Relief'], spring:['Sources naturelles','natural=spring','Nature et plein air'],
+  waterfall:['Cascades','waterway=waterfall','Nature et plein air'], dam:['Barrages','waterway=dam','Énergie'],
+  wind:['Éoliennes','generator:source=wind','Énergie'], solar:['Installations solaires','generator:source=solar','Énergie']
+};
+const THEMES_JP = [];
+async function loadJapanData(){
+  try {
+    const res = await fetch('japon_donnees.json');
+    if (!res.ok) return;
+    const data = await res.json();
+    Object.entries(data.themes).forEach(([id, d]) => {
+      const m = JP_META[id];
+      if (m) THEMES_JP.push(osm('jp_' + id, m[0], m[1], 'pour 100 000 hab.', m[2],
+        `${fmtNum(d.total, 0)} objets recensés dans OpenStreetMap (extraction du ${data.date.split('-').reverse().join('/')}), rapportés à la population de chaque préfecture (recensement 2020). Les écarts reflètent aussi l'avancement de la cartographie.`,
+        0, 0, {}, { fixed: d.pour_100k, floor: 0, dec: 2 }));
+    });
+    // Le jeu a besoin d'au moins 6 thèmes (mode expert)
+    if (THEMES_JP.length >= 6) document.querySelector('[data-country="jp"]').hidden = false;
+  } catch (e) { console.warn('Données Japon indisponibles', e); }
+}
 const COUNTRIES = {
   fr: { label: 'France', file: 'depts.json', viewBox: '90 -7125 1165 1085', scalebar: true, dotStroke: 4.2, themes: THEMES_FR, aria: 'Carte thématique des départements métropolitains' },
-  us: { label: 'États-Unis', file: 'states.json', viewBox: '-70 5 1040 610', scalebar: false, dotStroke: 3.3, themes: THEMES_US, aria: 'Carte thématique des États américains' }
+  us: { label: 'États-Unis', file: 'states.json', viewBox: '-70 5 1040 610', scalebar: false, dotStroke: 3.3, themes: THEMES_US, aria: 'Carte thématique des États américains' },
+  jp: { label: 'Japon', file: 'japan.json', viewBox: '-10 -10 1020 1260', scalebar: false, dotStroke: 3.3, themes: THEMES_JP, aria: 'Carte thématique des préfectures japonaises' }
 };
 let CC = 'fr';
 let THEMES = THEMES_FR;
@@ -2011,6 +2070,19 @@ document.addEventListener('click', e => {
 })();
 
 const SHARE_URL = 'https://mysterymap.netlify.app/';
+async function shareGame(btn){
+  const data = { title: 'MysteryMap', text: 'MysteryMap : sauras-tu deviner ce que la carte représente ?', url: SHARE_URL };
+  if (navigator.share){
+    try { await navigator.share(data); return; }
+    catch (err) { if (err && err.name === 'AbortError') return; }
+  }
+  const label = btn.querySelector('span');
+  try {
+    await navigator.clipboard.writeText(data.text + '\n' + data.url);
+    label.textContent = 'Lien copié ✓';
+    setTimeout(() => label.textContent = 'Partager', 1800);
+  } catch (err) { window.prompt('Copiez le lien du jeu :', data.url); }
+}
 function shareFull(){ return $('e-share').textContent + '\n' + SHARE_URL; }
 function updateShareLinks(){
   const text = $('e-share').textContent, full = shareFull(), e = encodeURIComponent;
@@ -2203,6 +2275,7 @@ function bindTip(){
   $('svg').addEventListener('pointerleave', () => { tip.hidden = true; });
 }
 function bindUi(){
+  document.querySelectorAll('.share-game').forEach(b => b.addEventListener('click', () => shareGame(b)));
   $('go-daily').addEventListener('click', () => startGame('daily'));
   $('go-free').addEventListener('click', () => startGame('free'));
   $('carto-home').addEventListener('click', goHome);
@@ -2310,6 +2383,7 @@ async function loadCountry(code){
 }
 loadCountry('fr').then(() => {
   bindTip(); bindUi();
+  loadJapanData();
   document.querySelectorAll('[data-country]').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.country !== CC) loadCountry(b.dataset.country).catch(e => console.error(e));
   }));
@@ -2319,4 +2393,16 @@ loadCountry('fr').then(() => {
 });
 </script>
 
+
 </body></html>
+
+<!-- Référencement Google (SEO) -->
+<title>MysteryMap – Quiz géographique : devinez ce que montre la carte</title>
+<meta name="description" content="Saurez-vous décrypter la carte ? Jouez gratuitement à MysteryMap, le jeu de géographie et quiz en français. Analysez les indices et trouvez la bonne réponse parmi les propositions.">
+
+<!-- Aperçu pour les réseaux sociaux (WhatsApp, Discord, X, Facebook) -->
+<meta property="og:title" content="MysteryMap – Le quiz géographique sur carte">
+<meta property="og:description" content="Observez la carte, choisissez parmi les propositions et testez votre sens de l'observation sur MysteryMap ! Gratuit et sans inscription.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://[votre-site.netlify.app]">
+<meta property="og:image" content="https://mysterymap.netlify.app/apercu.png">
