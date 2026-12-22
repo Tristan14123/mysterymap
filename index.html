@@ -599,6 +599,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: none; box
               <button type="button" data-country="fr" aria-pressed="true">France</button>
               <button type="button" data-country="us" aria-pressed="false">États-Unis</button>
               <button type="button" data-country="jp" aria-pressed="false" hidden>Japon</button>
+              <button type="button" data-country="uk" aria-pressed="false" hidden>Royaume-Uni</button>
             </div>
           </div>
           <div class="start-setting">
@@ -753,18 +754,6 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: none; box
       <p>En mode Géomaticien d'élite, écrivez votre réponse : elle doit partager au moins 6 lettres consécutives avec le sujet de la carte. La casse et les accents ne comptent pas.</p>
       <p>Une question bonus est chronométrée : vous avez 30 secondes pour répondre.</p>
       <p>Raccourcis clavier : <strong>A à F</strong> pour répondre, <strong>H</strong> pour demander un indice.</p>
-      <section class="seo-description">
-        <h1>MysteryMap : le jeu de quiz et d'observation sur carte</h1>
-        <p>
-          <strong>MysteryMap</strong> est un jeu de réflexion et de géographie gratuit en français. 
-          À chaque manche, une carte mystère s'affiche à l'écran : observez attentivement les formes, 
-          les frontières, les données ou les reliefs, et devinez ce qu'elle représente parmi plusieurs propositions.
-        </p>
-        <p>
-          Accessible directement sur navigateur mobile et ordinateur sans téléchargement ni inscription, 
-          MysteryMap met à l'épreuve votre culture générale et votre sens de la déduction.
-        </p>
-      </section>
     </div>
   </section>
 </div>
@@ -1313,25 +1302,35 @@ const JP_META = {
   wind:['Éoliennes','generator:source=wind','Énergie'], solar:['Installations solaires','generator:source=solar','Énergie']
 };
 const THEMES_JP = [];
-async function loadJapanData(){
+/* ---- Royaume-Uni (uk_donnees.json) : 47 comtés cérémoniels anglais + Écosse, pays de Galles, Irlande du Nord ---- */
+const UK_META = {
+  pub:['Pubs','amenity=pub','Commerce de proximité'], fish_and_chips:['Fish and chips','cuisine=fish_and_chips','Commerce de proximité'],
+  church:['Églises chrétiennes','religion=christian','Patrimoine'], castle:['Châteaux','historic=castle','Patrimoine'],
+  museum:['Musées','tourism=museum','Patrimoine'], golf_course:['Parcours de golf','leisure=golf_course','Nature et plein air'],
+  pharmacy:['Pharmacies','amenity=pharmacy','Santé et services'], post_office:['Bureaux de poste','amenity=post_office','Santé et services'],
+  fuel:['Stations-service','amenity=fuel','Mobilité'], station:['Gares ferroviaires','railway=station','Mobilité']
+};
+const THEMES_UK = [];
+async function loadOsmData(cc, file, meta, themes, rapport){
   try {
-    const res = await fetch('japon_donnees.json');
+    const res = await fetch(file);
     if (!res.ok) return;
     const data = await res.json();
     Object.entries(data.themes).forEach(([id, d]) => {
-      const m = JP_META[id];
-      if (m) THEMES_JP.push(osm('jp_' + id, m[0], m[1], 'pour 100 000 hab.', m[2],
-        `${fmtNum(d.total, 0)} objets recensés dans OpenStreetMap (extraction du ${data.date.split('-').reverse().join('/')}), rapportés à la population de chaque préfecture (recensement 2020). Les écarts reflètent aussi l'avancement de la cartographie.`,
+      const m = meta[id];
+      if (m) themes.push(osm(cc + '_' + id, m[0], m[1], 'pour 100 000 hab.', m[2],
+        `${fmtNum(d.total, 0)} objets recensés dans OpenStreetMap (extraction du ${data.date.split('-').reverse().join('/')}), ${rapport}. Les écarts reflètent aussi l'avancement de la cartographie.`,
         0, 0, {}, { fixed: d.pour_100k, floor: 0, dec: 2 }));
     });
     // Le jeu a besoin d'au moins 6 thèmes (mode expert)
-    if (THEMES_JP.length >= 6) document.querySelector('[data-country="jp"]').hidden = false;
-  } catch (e) { console.warn('Données Japon indisponibles', e); }
+    if (themes.length >= 6) document.querySelector(`[data-country="${cc}"]`).hidden = false;
+  } catch (e) { console.warn('Données indisponibles : ' + file, e); }
 }
 const COUNTRIES = {
   fr: { label: 'France', file: 'depts.json', viewBox: '90 -7125 1165 1085', scalebar: true, dotStroke: 4.2, themes: THEMES_FR, aria: 'Carte thématique des départements métropolitains' },
   us: { label: 'États-Unis', file: 'states.json', viewBox: '-70 5 1040 610', scalebar: false, dotStroke: 3.3, themes: THEMES_US, aria: 'Carte thématique des États américains' },
-  jp: { label: 'Japon', file: 'japan.json', viewBox: '-10 -10 1020 1260', scalebar: false, dotStroke: 3.3, themes: THEMES_JP, aria: 'Carte thématique des préfectures japonaises' }
+  jp: { label: 'Japon', file: 'japan.json', viewBox: '-10 -10 1020 1260', scalebar: false, dotStroke: 3.3, themes: THEMES_JP, aria: 'Carte thématique des préfectures japonaises' },
+  uk: { label: 'Royaume-Uni', file: 'uk.json', viewBox: '-10 -10 1052 1260', scalebar: false, dotStroke: 3.3, themes: THEMES_UK, aria: 'Carte thématique des comtés et nations du Royaume-Uni' }
 };
 let CC = 'fr';
 let THEMES = THEMES_FR;
@@ -2383,7 +2382,8 @@ async function loadCountry(code){
 }
 loadCountry('fr').then(() => {
   bindTip(); bindUi();
-  loadJapanData();
+  loadOsmData('jp', 'japon_donnees.json', JP_META, THEMES_JP, 'rapportés à la population de chaque préfecture (recensement 2020)');
+  loadOsmData('uk', 'uk_donnees.json', UK_META, THEMES_UK, 'rapportés à la population de chaque comté ou nation (estimations 2021-2022)');
   document.querySelectorAll('[data-country]').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.country !== CC) loadCountry(b.dataset.country).catch(e => console.error(e));
   }));
@@ -2393,16 +2393,4 @@ loadCountry('fr').then(() => {
 });
 </script>
 
-
 </body></html>
-
-<!-- Référencement Google (SEO) -->
-<title>MysteryMap – Quiz géographique : devinez ce que montre la carte</title>
-<meta name="description" content="Saurez-vous décrypter la carte ? Jouez gratuitement à MysteryMap, le jeu de géographie et quiz en français. Analysez les indices et trouvez la bonne réponse parmi les propositions.">
-
-<!-- Aperçu pour les réseaux sociaux (WhatsApp, Discord, X, Facebook) -->
-<meta property="og:title" content="MysteryMap – Le quiz géographique sur carte">
-<meta property="og:description" content="Observez la carte, choisissez parmi les propositions et testez votre sens de l'observation sur MysteryMap ! Gratuit et sans inscription.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://[votre-site.netlify.app]">
-<meta property="og:image" content="https://mysterymap.netlify.app/apercu.png">
