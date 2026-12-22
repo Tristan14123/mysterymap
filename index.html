@@ -630,11 +630,11 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: none; box
         <div class="start-settings" aria-label="Paramètres de partie">
           <div class="start-setting">
             <span class="start-setting-label" data-i18n="countryLabel">Pays</span>
-            <div class="seg" role="group" aria-label="Pays">
+            <div class="seg country-selector" role="group" aria-label="Pays">
               <button type="button" data-country="fr" aria-pressed="true" data-i18n="france">France</button>
               <button type="button" data-country="us" aria-pressed="false" data-i18n="usa">États-Unis</button>
-              <button type="button" data-country="jp" aria-pressed="false" hidden>Japon</button>
-              <button type="button" data-country="uk" aria-pressed="false" hidden>Royaume-Uni</button>
+              <button type="button" data-country="jp" aria-pressed="false" data-i18n="japan" hidden>Japon</button>
+              <button type="button" data-country="uk" aria-pressed="false" data-i18n="uk" hidden>Royaume-Uni</button>
             </div>
           </div>
           <div class="start-setting">
@@ -676,7 +676,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: none; box
         <div class="bonus-timer" id="timer-chip" hidden aria-live="polite" aria-atomic="true">
           <span>⏱ Temps restant</span><b id="ui-time">30 s</b>
         </div>
-        <h2 id="q-title">Que représente cette carte ?</h2>
+        <h2 id="q-title" data-i18n="question">Que représente cette carte ?</h2>
         <p class="lead" id="q-sub" style="margin-bottom:12px"></p>
         <div class="hints" id="hints"></div>
         <form class="elite-answer" id="elite-answer-form" hidden>
@@ -1747,6 +1747,7 @@ function startGame(kind){
 function loadRound(){
   const item = G.deck[G.round - 1];
   const theme = item.theme;
+  const en = document.documentElement.lang === 'en';
   stopRoundTimer();
   if (G.round > 1) restartAnim($('screen-play'), 'round-enter');
   restartAnim($('frame'), 'map-enter');
@@ -1757,18 +1758,20 @@ function loadRound(){
   $('hints').innerHTML = '';
   $('reveal').hidden = true;
   $('actions').hidden = false;
-  $('q-kind').textContent = G.kind === 'daily' ? 'Défi du jour' : 'Partie libre';
-  $('q-diff').textContent = G.elite ? "Géomaticien d'élite ×2" : G.expert ? 'Expert ×1,5' : 'Normal';
+  $('q-kind').textContent = en ? (G.kind === 'daily' ? 'Daily challenge' : 'Free game') : (G.kind === 'daily' ? 'Défi du jour' : 'Partie libre');
+  $('q-diff').textContent = G.elite ? (en ? 'Elite geomatician ×2' : "Géomaticien d'élite ×2") : G.expert ? (en ? 'Expert ×1.5' : 'Expert ×1,5') : (en ? 'Normal' : 'Normal');
   const mapDescription = R.mode === 'choro'
-    ? 'Carte choroplèthe : plus la couleur est élevée dans la palette, plus la valeur est forte. L\'échelle est masquée.'
-    : 'Carte de densité de points : plus les points sont serrés, plus la valeur est forte. Il n\'y a pas de légende.';
+    ? (en ? 'Choropleth map: the stronger the colour in the palette, the higher the value. The scale is hidden.' : 'Carte choroplèthe : plus la couleur est élevée dans la palette, plus la valeur est forte. L\'échelle est masquée.')
+    : (en ? 'Dot density map: the closer the dots, the higher the value. There is no legend.' : 'Carte de densité de points : plus les points sont serrés, plus la valeur est forte. Il n\'y a pas de légende.');
   $('q-title').textContent = R.timed
-    ? `Question bonus ! ${G.elite ? 'Écrivez le sujet de cette carte.' : 'Que représente cette carte ?'}`
-    : G.elite ? 'Écrivez le sujet de cette carte.' : 'Que représente cette carte ?';
+    ? (en ? `Bonus question! ${G.elite ? 'Type the topic of this map.' : 'What does this map show?'}` : `Question bonus ! ${G.elite ? 'Écrivez le sujet de cette carte.' : 'Que représente cette carte ?'}`)
+    : G.elite ? (en ? 'Type the topic of this map.' : 'Écrivez le sujet de cette carte.') : (en ? 'What does this map show?' : 'Que représente cette carte ?');
   $('q-sub').textContent = G.elite
-    ? `${R.timed ? '⚡ 30 secondes pour répondre. ' : ''}Saisissez au moins 6 lettres consécutives du sujet (casse et accents ignorés). ${mapDescription}`
+    ? (en
+      ? `${R.timed ? '⚡ 30 seconds to answer. ' : ''}Enter at least 6 consecutive letters from the topic (case and accents are ignored). ${mapDescription}`
+      : `${R.timed ? '⚡ 30 secondes pour répondre. ' : ''}Saisissez au moins 6 lettres consécutives du sujet (casse et accents ignorés). ${mapDescription}`)
     : R.timed
-      ? '⚡ QUESTION SURPRISE — 30 secondes pour répondre ! ' + mapDescription
+      ? (en ? '⚡ BONUS QUESTION — 30 seconds to answer! ' : '⚡ QUESTION SURPRISE — 30 secondes pour répondre ! ') + mapDescription
       : mapDescription;
   const box = $('choices'); box.innerHTML = ''; box.hidden = G.elite;
   $('elite-answer-form').hidden = !G.elite;
@@ -1779,7 +1782,7 @@ function loadRound(){
   R.choices.forEach((c, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'choice'; b.dataset.id = c.id;
-    b.innerHTML = `<span class="k">${'ABCDEF'[i]}</span><span class="t">${c.title}</span><code>${c.tag}</code>`;
+    b.innerHTML = `<span class="k">${'ABCDEF'[i]}</span><span class="t">${themeTitle(c)}</span><code>${c.tag}</code>`;
     b.classList.add('choice-enter');
     b.addEventListener('click', () => answer(c.id));
     box.appendChild(b);
@@ -1792,9 +1795,12 @@ function loadRound(){
 function pointsNow(){ return Math.round(Math.max(40, 100 - 20 * R.hints) * scoreMultiplier()); }
 function updateHintBtn(){
   const b = $('btn-hint');
+  const en = document.documentElement.lang === 'en';
   b.disabled = R.hints >= 3 || R.answered;
-  b.textContent = R.hints >= 3 ? 'Plus d\'indice' : `Indice ${R.hints + 1}/3 · −${20 * scoreMultiplier()} pts`;
-  $('pts-now').textContent = `Valeur de la manche : ${pointsNow()} pts`;
+  b.textContent = R.hints >= 3
+    ? (en ? 'No more hints' : 'Plus d\'indice')
+    : `${en ? 'Hint' : 'Indice'} ${R.hints + 1}/3 · −${20 * scoreMultiplier()} pts`;
+  $('pts-now').textContent = en ? `Round value: ${pointsNow()} pts` : `Valeur de la manche : ${pointsNow()} pts`;
 }
 function addHint(label, html){
   const el = document.createElement('div');
@@ -1821,22 +1827,39 @@ function useHint(){
   R.hints++;
   fxHint();
   const t = R.theme;
+  const en = document.documentElement.lang === 'en';
+  const familyEn = {
+    'Commerce de proximité':'Local commerce', 'Patrimoine':'Heritage',
+    'Équipement public':'Public amenities', 'Tourisme':'Tourism', 'Mobilité':'Transport',
+    'Santé et services':'Health & services', 'Terroir et agriculture':'Agriculture & local produce',
+    'Sport et loisirs':'Sports & leisure', 'Montagne et plein air':'Mountains & outdoors',
+    'Littoral et mer':'Coast & sea', 'Énergie':'Energy', 'Relief':'Landforms',
+    'Culture et savoir':'Culture & education', 'Nature et plein air':'Nature & outdoors'
+  };
   if (R.hints === 1){
-    addHint('Famille', `Le thème relève de : <strong>${t.family}</strong>.`);
+    addHint(en ? 'Category' : 'Famille', en
+      ? `This topic belongs to: <strong>${familyEn[t.family] || t.family}</strong>.`
+      : `Le thème relève de : <strong>${t.family}</strong>.`);
   } else if (R.hints === 2){
     const top = t.sorted[0], low = t.sorted[t.sorted.length - 1];
-    addHint('Repères', `Échelle de <strong>${fmtNum(t.min, t.dec)}</strong> à <strong>${fmtNum(t.max, t.dec)}</strong> (${t.unit}). Maximum : <strong>${DEPT[top[0]].n}</strong> (trait plein). Minimum : <strong>${DEPT[low[0]].n}</strong> (pointillés).`);
+    addHint(en ? 'Clues' : 'Repères', en
+      ? `Range: <strong>${fmtNum(t.min, t.dec)}</strong> to <strong>${fmtNum(t.max, t.dec)}</strong> (${t.unit}). Highest: <strong>${DEPT[top[0]].n}</strong> (solid outline). Lowest: <strong>${DEPT[low[0]].n}</strong> (dashed outline).`
+      : `Échelle de <strong>${fmtNum(t.min, t.dec)}</strong> à <strong>${fmtNum(t.max, t.dec)}</strong> (${t.unit}). Maximum : <strong>${DEPT[top[0]].n}</strong> (trait plein). Minimum : <strong>${DEPT[low[0]].n}</strong> (pointillés).`);
     pathEls[top[0]].classList.add('hl-top');
     pathEls[low[0]].classList.add('hl-low');
     showLegend(t, R.mode, false);
   } else if (R.elite){
     const firstLetter = t.title.match(/[a-zà-ÿ]/i)?.[0]?.toLocaleUpperCase('fr') || '?';
-    addHint('Première lettre', `Le sujet commence par <strong>${firstLetter}</strong>.`);
+    addHint(en ? 'First letter' : 'Première lettre', en
+      ? `The topic starts with <strong>${firstLetter}</strong>.`
+      : `Le sujet commence par <strong>${firstLetter}</strong>.`);
   } else {
     const wrong = R.choices.filter(c => c.id !== t.id && !R.out.has(c.id));
     shuffle(wrong, R.rng).slice(0, Math.floor(wrong.length / 2)).forEach(c => R.out.add(c.id));
     document.querySelectorAll('.choice').forEach(b => { if (R.out.has(b.dataset.id)){ b.disabled = true; b.classList.add('out'); } });
-    addHint('Élimination', `${R.out.size} mauvaises réponses retirées.`);
+    addHint(en ? 'Elimination' : 'Élimination', en
+      ? `${R.out.size} incorrect answers removed.`
+      : `${R.out.size} mauvaises réponses retirées.`);
   }
   updateHintBtn();
 }
@@ -1878,7 +1901,7 @@ function answer(id){
   v.className = 'verdict ' + (ok ? 'ok' : 'ko');
   v.textContent = ok ? `Bien vu, +${pts} pts` : id === '__timeout__' ? 'Temps écoulé, 0 pt' : 'Raté, 0 pt';
   restartAnim(v, 'verdict-enter');
-  $('r-title').textContent = t.title;
+  $('r-title').textContent = themeTitle(t);
   $('r-tag').textContent = t.tag;
   $('r-unit').textContent = `${t.unit} · source : ${t.src}`;
   $('r-expl').textContent = t.explanation;
@@ -2226,7 +2249,8 @@ function endGame(){
   $('e-rank').textContent = rating(G.score / max);
   $('e-recap').innerHTML = G.results.map(r => {
     const cls = !r.ok ? 'r' : r.hints ? 'y' : 'g';
-    return `<li><span class="dot ${cls}"></span><span>${r.theme.title}<small>${r.mode === 'choro' ? 'choroplèthe' : 'points'} · ${r.hints} indice${r.hints > 1 ? 's' : ''}</small></span><span class="p">${r.pts}</span></li>`;
+    const en = document.documentElement.lang === 'en';
+    return `<li><span class="dot ${cls}"></span><span>${themeTitle(r.theme)}<small>${r.mode === 'choro' ? (en ? 'choropleth' : 'choroplèthe') : (en ? 'dots' : 'points')} · ${r.hints} ${en ? (r.hints === 1 ? 'hint' : 'hints') : `indice${r.hints > 1 ? 's' : ''}`}</small></span><span class="p">${r.pts}</span></li>`;
   }).join('');
   const grid = G.results.map(r => !r.ok ? '🟥' : r.hints ? '🟨' : '🟩').join('');
   $('e-share').textContent = `MysteryMap${CC === 'fr' ? '' : ' ' + COUNTRIES[CC].label} · ${G.kind === 'daily' ? 'défi du ' + dateStr : 'partie libre'}${difficultySuffix}\n${grid}  ${G.score}/${max}`;
@@ -2321,6 +2345,8 @@ const translations = {
     countryLabel: 'Pays',
     france: 'France',
     usa: 'États-Unis',
+    japan: 'Japon',
+    uk: 'Royaume-Uni',
     difficultyLabel: 'Difficulté',
     normal: 'Normal · 4 choix',
     expert: 'Expert · 6 choix ×1,5',
@@ -2330,7 +2356,8 @@ const translations = {
     free: 'Partie libre',
     random: 'Tirage aléatoire',
     pointsHelp: 'Comment compter les points ?',
-    share: 'Partager'
+    share: 'Partager',
+    question: 'Que représente cette carte ?'
   },
   en: {
     homeTitle: 'Read the map, find the topic.',
@@ -2338,6 +2365,8 @@ const translations = {
     countryLabel: 'Country',
     france: 'France',
     usa: 'United States',
+    japan: 'Japan',
+    uk: 'United Kingdom',
     difficultyLabel: 'Difficulty',
     normal: 'Normal · 4 choices',
     expert: 'Expert · 6 choices ×1.5',
@@ -2347,9 +2376,67 @@ const translations = {
     free: 'Free game',
     random: 'Random selection',
     pointsHelp: 'How are points counted?',
-    share: 'Share'
+    share: 'Share',
+    question: 'What does this map show?'
   }
 };
+
+const themeTitlesEn = {
+  bakery:'Bakeries', castle:'Historic castles', water:'Public drinking fountains', camp:'Campsites',
+  fuel:'Gas stations', pharmacy:'Pharmacies', winery:'Wineries', ev:'EV charging stations',
+  cycleway:'Cycle paths', books:'Bookshops', tennis:'Tennis courts', museum:'Museums',
+  wind:'Wind turbines', alpine_hut:'Mountain huts', lighthouse:'Lighthouses', stadium:'Stadiums & arenas',
+  brewery:'Craft breweries', marketplace:'Covered markets', picnic_site:'Picnic areas',
+  library:'Public libraries', cheese:'Cheese shops', marina:'Marinas', aerialway:'Ski lifts',
+  aerodrome:'Airports & airfields', cinema:'Cinemas', nature_reserve:'Nature reserves',
+  golf_course:'Golf courses', church:'Churches & chapels', railway_station:'Railway stations',
+  hospital:'Hospitals & clinics', university:'Universities & campuses', post_office:'Post offices',
+  swimming_pool:'Public swimming pools', theatre:'Theatres & performance venues', zoo:'Zoos & wildlife parks',
+  aquarium:'Aquariums', botanical_garden:'Botanical gardens', theme_park:'Theme parks', casino:'Casinos',
+  spa:'Thermal spas', cave_entrance:'Caves', waterfall:'Waterfalls', dam:'Hydroelectric dams',
+  solar:'Solar power plants', silo:'Agricultural silos', farm:'Educational & working farms',
+  horse_riding:'Riding centres & stud farms', boules:'Pétanque courts', rugby_union:'Rugby pitches',
+  soccer:'Football pitches', skateboard:'Skateparks', climbing:'Climbing sites', canoe:'Canoe & kayak centres',
+  beach:'Lifeguarded beaches', monastery:'Monasteries & abbeys', memorial:'War memorials',
+  lavoir:'Historic washhouses', windmill:'Windmills & watermills', allotments:'Community gardens',
+  caravan_site:'Campervan areas', viewpoint:'Viewpoints', ski_piste:'Downhill ski slopes',
+  school:'Schools', bicycle_rental:'Bike-sharing stations', water_tower:'Water towers',
+  wayside_cross:'Wayside crosses', fort:'Forts & citadels', bunker:'Bunkers',
+  ice_cream:'Ice cream shops', chocolate:'Chocolate makers', fishing:'Fishing spots',
+  wetland:'Wetlands', peak:'Named summits', glacier:'Mountain glaciers', hotel:'Hotels',
+  ferry:'Ferry terminals', lock:'Canal locks', nuclear:'Nuclear power plants', gallery:'Art galleries',
+  pub:'Pubs & bars', hairdresser:'Hairdressers', restaurant:'Restaurants', toilets:'Public toilets',
+  spring:'Natural springs', rest_area:'Motorway rest areas', distillery:'Distilleries',
+  social_facility:'Care homes', alti:'Average elevation', precip:'Annual rainfall',
+  sun:'Sunshine', forest:'Forest cover', pop:'Population density',
+  us_ski:'Ski resorts', us_lighthouse:'Lighthouses', us_golf:'Golf courses',
+  us_baseball:'Baseball fields', us_football:'American football fields', us_basketball:'Basketball courts',
+  us_church:'Christian churches', us_mormon:'Mormon churches', us_fire:'Fire stations',
+  us_post:'Post offices', us_fuel:'Gas stations', us_ev:'EV charging stations',
+  us_brewery:'Craft breweries', us_winery:'Wineries', us_walmart:'Walmart stores',
+  us_starbucks:'Starbucks coffee shops', us_dunkin:"Dunkin' locations", us_waffle:'Waffle House restaurants',
+  us_camp:'Campgrounds', us_national_park:'National parks', us_hotspring:'Hot springs',
+  us_wind:'Wind turbines', us_solar:'Solar power plants', us_airstrip:'Airports & airstrips',
+  us_rail:'Railway stations', us_univ:'Universities', us_silo:'Grain silos',
+  us_windpump:'Wind pumps', us_covered:'Covered bridges', us_casino:'Casinos',
+  us_marina:'Marinas', us_pub:'Pubs & bars', us_alti:'Average elevation',
+  us_precip:'Annual rainfall', us_sun:'Sunshine', us_forest:'Forest cover', us_pop:'Population density',
+  jp_convenience:'Convenience stores', jp_vending_machine:'Vending machines', jp_shrine:'Shinto shrines',
+  jp_temple:'Buddhist temples', jp_public_bath:'Public baths', jp_hot_spring:'Hot springs',
+  jp_volcano:'Volcanoes', jp_lighthouse:'Lighthouses', jp_pharmacy:'Pharmacies',
+  jp_hospital:'Hospitals', jp_school:'Schools', jp_university:'Universities', jp_fuel:'Gas stations',
+  jp_charging_station:'EV charging stations', jp_restaurant:'Restaurants', jp_toilets:'Public toilets',
+  jp_post_office:'Post offices', jp_library:'Libraries', jp_museum:'Museums', jp_hotel:'Hotels',
+  jp_viewpoint:'Viewpoints', jp_station:'Railway stations', jp_peak:'Named summits',
+  jp_spring:'Natural springs', jp_waterfall:'Waterfalls', jp_dam:'Dams', jp_wind:'Wind turbines',
+  jp_solar:'Solar installations', uk_pub:'Pubs', uk_fish_and_chips:'Fish and chip shops',
+  uk_church:'Christian churches', uk_castle:'Castles', uk_museum:'Museums',
+  uk_golf_course:'Golf courses', uk_pharmacy:'Pharmacies', uk_post_office:'Post offices',
+  uk_fuel:'Gas stations', uk_station:'Railway stations'
+};
+const themeTitle = theme => document.documentElement.lang === 'en'
+  ? (themeTitlesEn[theme.id] || theme.title)
+  : theme.title;
 
 function setLanguage(lang){
   const language = lang === 'en' ? 'en' : 'fr';
@@ -2361,7 +2448,11 @@ function setLanguage(lang){
   });
   document.querySelectorAll('[data-language]').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.language === language));
+    btn.setAttribute('aria-label', language === 'en'
+      ? (btn.dataset.language === 'en' ? 'Switch to English' : 'Switch to French')
+      : (btn.dataset.language === 'en' ? 'Passer en anglais' : 'Passer en français'));
   });
+  document.querySelector('.country-selector')?.setAttribute('aria-label', language === 'en' ? 'Country' : 'Pays');
   document.querySelector('.language-switch')?.setAttribute('aria-label', language === 'en' ? 'Choose language' : 'Choisir la langue');
   try { localStorage.setItem(LANGUAGE_KEY, language); } catch (e) {}
   if (typeof refreshStart === 'function') refreshStart();
