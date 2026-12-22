@@ -2,7 +2,8 @@
 
  https://mysterymap.netlify.app/
 
- <img width="350" height="351" alt="Capture d’écran 2026-12-22 à 09 12 30" src="https://github.com/user-attachments/assets/e7d67fdc-fc0f-4e6a-b77e-9d9618bb7c78" />
+ <img width="200" height="251" alt="Capture d’écran 2026-12-22 à 09 12 30" src="https://github.com/user-attachments/assets/e7d67fdc-fc0f-4e6a-b77e-9d9618bb7c78" />
+
 
  
  <img width="180" height="180" alt="image" src="https://github.com/user-attachments/assets/8a1bfbfd-bedc-46a5-b5c6-d3f9053c3888" />
