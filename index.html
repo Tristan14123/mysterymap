@@ -602,6 +602,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: none; box
               <button type="button" data-country="uk" aria-pressed="false" hidden>Royaume-Uni</button>
               <button type="button" data-country="es" aria-pressed="false" hidden>Espagne</button>
               <button type="button" data-country="pt" aria-pressed="false" hidden>Portugal</button>
+              <button type="button" data-country="it" aria-pressed="false" hidden>Italie</button>
             </div>
           </div>
           <div class="start-setting">
@@ -1332,6 +1333,16 @@ const PT_META = {
   fuel:['Stations-service','amenity=fuel','Mobilité'], station:['Gares ferroviaires','railway=station','Mobilité']
 };
 const THEMES_PT = [];
+/* ---- Italie (italie_donnees.json) : 20 régions ---- */
+const IT_META = {
+  bar:['Bars','amenity=bar','Commerce de proximité'], ice_cream:['Glaciers','amenity=ice_cream','Commerce de proximité'],
+  pizza:['Pizzerias','cuisine=pizza','Commerce de proximité'], winery:['Caves à vin','craft=winery','Commerce de proximité'],
+  church:['Églises chrétiennes','religion=christian','Patrimoine'], castle:['Châteaux','historic=castle','Patrimoine'],
+  museum:['Musées','tourism=museum','Patrimoine'], viewpoint:['Points de vue','tourism=viewpoint','Tourisme'],
+  drinking_water:['Fontaines d\'eau potable','amenity=drinking_water','Équipement public'], pharmacy:['Pharmacies','amenity=pharmacy','Santé et services'],
+  fuel:['Stations-service','amenity=fuel','Mobilité'], station:['Gares ferroviaires','railway=station','Mobilité']
+};
+const THEMES_IT = [];
 async function loadOsmData(cc, file, meta, themes, rapport){
   try {
     const res = await fetch(file);
@@ -1353,7 +1364,8 @@ const COUNTRIES = {
   jp: { label: 'Japon', file: 'japan.json', viewBox: '-10 -10 1020 1260', scalebar: false, dotStroke: 3.3, themes: THEMES_JP, aria: 'Carte thématique des préfectures japonaises' },
   uk: { label: 'Royaume-Uni', file: 'uk.json', viewBox: '-10 -10 1052 1260', scalebar: false, dotStroke: 3.3, themes: THEMES_UK, aria: 'Carte thématique des comtés et nations du Royaume-Uni' },
   es: { label: 'Espagne', file: 'espagne.json', viewBox: '-10 -90 1020 1380', scalebar: false, dotStroke: 3.3, themes: THEMES_ES, aria: 'Carte thématique des provinces espagnoles' },
-  pt: { label: 'Portugal', file: 'portugal.json', viewBox: '-10 -60 1132 1290', scalebar: false, dotStroke: 3.3, themes: THEMES_PT, aria: 'Carte thématique des districts et régions du Portugal' }
+  pt: { label: 'Portugal', file: 'portugal.json', viewBox: '-10 -60 1132 1290', scalebar: false, dotStroke: 3.3, themes: THEMES_PT, aria: 'Carte thématique des districts et régions du Portugal' },
+  it: { label: 'Italie', file: 'italie.json', viewBox: '-10 -60 860 1290', scalebar: false, dotStroke: 3.3, themes: THEMES_IT, aria: 'Carte thématique des régions italiennes' }
 };
 let CC = 'fr';
 let THEMES = THEMES_FR;
@@ -2409,6 +2421,7 @@ loadCountry('fr').then(() => {
   loadOsmData('uk', 'uk_donnees.json', UK_META, THEMES_UK, 'rapportés à la population de chaque comté ou nation (estimations 2021-2022)');
   loadOsmData('es', 'espagne_donnees.json', ES_META, THEMES_ES, 'rapportés à la population de chaque province (estimations 2021-2022)');
   loadOsmData('pt', 'portugal_donnees.json', PT_META, THEMES_PT, 'rapportés à la population de chaque district ou région (recensement 2021)');
+  loadOsmData('it', 'italie_donnees.json', IT_META, THEMES_IT, 'rapportés à la population de chaque région (estimations 2022)');
   document.querySelectorAll('[data-country]').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.country !== CC) loadCountry(b.dataset.country).catch(e => console.error(e));
   }));
