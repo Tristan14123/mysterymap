@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1B52D3">
+  <title>MysteryMap — Mode Plateau</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #1B52D3;
+      --ray-a: #2160E8;
+      --ray-b: #1A4FCB;
+      --ink: #0B1B4D;
+      --sun: #FFC933;
+      --sun-dark: #D99B00;
+      --white: #FFFFFF;
+      --locked: #0D2363;
+      --path-line: #5E97FF;
+      --f-display: "Poppins", system-ui, sans-serif;
+      --f-mono: "IBM Plex Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image: repeating-conic-gradient(from -3deg at 50% 22%, var(--ray-a) 0deg 6deg, var(--ray-b) 6deg 12deg);
+      background-attachment: fixed;
+      color: var(--white);
+      font: 400 15px/1.5 var(--f-display);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 1.3px, transparent 1.7px) 0 0 / 10px 10px;
+      -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 20%, transparent 80%, #000 100%);
+      mask-image: linear-gradient(90deg, #000 0, transparent 20%, transparent 80%, #000 100%);
+    }
+
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 4px; }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: auto;
+      padding: 20px max(16px, env(safe-area-inset-left)) 40px max(16px, env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 22%;
+      box-shadow: 0 3px 0 var(--ink);
+      background: var(--bg);
+      border: 2px solid var(--ink);
+    }
+
+    h1 {
+      margin: 0;
+      font: 800 1.55rem/1 var(--f-display);
+      letter-spacing: -0.03em;
+    }
+    h1 span { color: var(--sun); }
+
+    .tagline {
+      margin: 3px 0 0;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.75rem;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      background: rgba(11, 27, 77, 0.35);
+      box-shadow: 0 4px 0 var(--ink);
+      font: 600 0.78rem var(--f-mono);
+      color: var(--white);
+      white-space: nowrap;
+    }
+    .pill strong { color: var(--sun); }
+
+    .btn-ghost {
+      padding: 7px 13px;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      border-radius: 999px;
+      background: rgba(11, 27, 77, 0.25);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.12s, background 0.12s;
+    }
+    .btn-ghost:hover {
+      background: var(--white);
+      color: var(--ink);
+      transform: translateY(-2px);
+    }
+
+    .btn-toggle {
+      padding: 7px 14px;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      background: var(--sun);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.78rem;
+      box-shadow: 0 4px 0 var(--ink);
+      white-space: nowrap;
+      transition: transform 0.12s;
+    }
+    .btn-toggle:hover { transform: translateY(-2px); }
+
+    /* Title Banner */
+    .board-head {
+      text-align: center;
+      margin: 4px auto 8px;
+      max-width: 680px;
+      position: relative;
+      z-index: 10;
+    }
+    .eyebrow {
+      font: 600 0.7rem var(--f-mono);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--sun);
+      margin: 0 0 4px;
+    }
+    .board-head h2 {
+      margin: 0;
+      font: 800 clamp(1.5rem, 4vw, 2.5rem)/1.1 var(--f-display);
+      letter-spacing: -0.04em;
+      text-shadow: 0 4px 0 var(--ink);
+    }
+
+    /* Viewport fixe qui contient le plateau 1000x625 en caméra 3/4 */
+    .board-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 360px;
+      height: clamp(360px, 60vh, 620px);
+      overflow: hidden;
+      perspective: 1100px;
+      perspective-origin: 50% 42%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Caméra : gère le scale + le centrage sur le pays en cours */
+    .board-camera {
+      position: relative;
+      width: 1000px;
+      height: 625px;
+      flex-shrink: 0;
+      transform-style: preserve-3d;
+      transform-origin: center center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    /* Plateau — toujours 1000x625, incliné en vue 3/4 */
+    .board {
+      position: relative;
+      width: 1000px;
+      height: 625px;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      transform-style: preserve-3d;
+      transform: rotateX(26deg);
+      transform-origin: center center;
+    }
+
+    /* SVG Chemin (coordonnées fixes 1000x625) */
+    .paths-svg {
+      position: absolute;
+      inset: 0;
+      width: 1000px;
+      height: 625px;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .path-shadow {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 16;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.45;
+      transform: translate(0, 9px);
+    }
+
+    .path-track {
+      fill: none;
+      stroke: var(--path-line);
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 14 13;
+      opacity: 0.85;
+    }
+
+    .path-done {
+      fill: none;
+      stroke: var(--sun);
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 4px 0 var(--ink));
+    }
+
+    /* Country Nodes — redressés en 3D pour paraître posés */
+    .nodes {
+      position: relative;
+      width: 1000px;
+      height: 625px;
+      z-index: 2;
+      transform-style: preserve-3d;
+    }
+
+    .node {
+      position: absolute;
+      transform: translate(-50%, -62%) rotateX(-26deg);
+      transform-origin: center bottom;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--white);
+      transition: transform 0.18s ease;
+    }
+
+    .node:hover:not(:disabled) {
+      transform: translate(-50%, -70%) rotateX(-26deg) scale(1.1);
+      z-index: 20;
+    }
+
+    .node:disabled {
+      cursor: not-allowed;
+    }
+
+    /* Ombre au sol */
+    .node::after {
+      content: "";
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(5, 14, 46, 0.45);
+      filter: blur(4px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .node-shape {
+      position: relative;
+      width: 102px;
+      height: 102px;
+      display: grid;
+      place-items: center;
+    }
+
+    .country-svg {
+      width: 94px;
+      height: 94px;
+      stroke: var(--ink);
+      stroke-width: 4.5;
+      stroke-linejoin: round;
+      filter:
+        drop-shadow(0 3px 0 var(--ink))
+        drop-shadow(0 7px 0 var(--ink))
+        drop-shadow(0 12px 10px rgba(5, 14, 46, 0.45));
+      transition: fill 0.2s, filter 0.2s;
+    }
+
+    .node.done .country-svg { fill: var(--sun); }
+
+    .node.current .country-svg {
+      fill: var(--white);
+      filter:
+        drop-shadow(0 3px 0 var(--ink))
+        drop-shadow(0 7px 0 var(--ink))
+        drop-shadow(0 0 18px rgba(255, 201, 51, 0.85));
+      animation: float-current 2s infinite ease-in-out;
+    }
+
+    .node.locked .country-svg {
+      fill: var(--locked);
+      opacity: 0.65;
+      stroke: rgba(255, 255, 255, 0.2);
+      stroke-width: 3;
+      filter: drop-shadow(0 5px 0 rgba(5, 14, 46, 0.55));
+    }
+
+    @keyframes float-current {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .lvl-badge {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--sun);
+      border: 2px solid var(--white);
+      font: 700 0.78rem/24px var(--f-mono);
+      text-align: center;
+      z-index: 3;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .lock-icon {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 1.65rem;
+      z-index: 2;
+      filter: drop-shadow(0 3px 0 var(--ink));
+    }
+
+    .pin-bounce {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      width: 26px;
+      height: 26px;
+      background: var(--sun);
+      border: 2.5px solid var(--ink);
+      border-radius: 50% 50% 50% 0;
+      transform-origin: center bottom;
+      animation: bounce 1.1s infinite ease-in-out;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 0 rgba(11, 27, 77, 0.5);
+      z-index: 4;
+    }
+    .pin-bounce::after {
+      content: "?";
+      transform: rotate(45deg);
+      font: 800 0.85rem var(--f-display);
+      color: var(--ink);
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translate(-50%, 0) rotate(-45deg); }
+      50% { transform: translate(-50%, -9px) rotate(-45deg); }
+    }
+
+    .node-label {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--ink);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      font: 700 0.76rem/1.2 var(--f-display);
+      white-space: nowrap;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .node.locked .node-label {
+      color: rgba(255, 255, 255, 0.55);
+      letter-spacing: 2px;
+    }
+
+    .stars {
+      font-size: 0.76rem;
+      letter-spacing: 1px;
+      height: 16px;
+      line-height: 16px;
+      text-shadow: 0 2px 0 var(--ink);
+    }
+
+    /* Legend & Actions */
+    .board-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      max-width: 960px;
+      width: 100%;
+      margin: 8px auto 0;
+      position: relative;
+      z-index: 10;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      display: inline-block;
+    }
+    .dot.done { background: var(--sun); }
+    .dot.current { background: var(--white); }
+    .dot.locked { background: var(--locked); }
+
+    .btn-sound-off {
+      background: rgba(11, 27, 77, 0.55);
+      color: rgba(255, 255, 255, 0.72);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      overflow: visible;
+    }
+
+    .fx-particle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: var(--sun);
+      transform: translate(-50%, -50%) scale(1);
+      animation: fx-burst 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .fx-particle.white { background: var(--white); }
+    .fx-particle.blue { background: var(--path-line); }
+
+    @keyframes fx-burst {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+      70% { opacity: 1; }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.1) rotate(180deg);
+      }
+    }
+
+    .fx-ring {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 4px solid var(--sun);
+      transform: translate(-50%, -50%) scale(0.4);
+      animation: fx-ring-out 0.65s ease-out forwards;
+    }
+
+    @keyframes fx-ring-out {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.4); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(4.2); }
+    }
+
+    .fx-toast {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--sun);
+      border: 2px solid var(--white);
+      font: 800 0.85rem/1 var(--f-display);
+      white-space: nowrap;
+      box-shadow: 0 4px 0 rgba(5, 14, 46, 0.55);
+      animation: fx-float-up 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fx-float-up {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }
+      20% { opacity: 1; transform: translate(-50%, -14px) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -68px) scale(0.95); }
+    }
+
+    .node.just-unlocked .country-svg {
+      animation: unlock-pop 0.72s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes unlock-pop {
+      0% { transform: scale(0.35) rotate(-14deg); }
+      55% { transform: scale(1.28) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .node:active:not(:disabled) {
+      transform: translate(-50%, -56%) rotateX(-26deg) scale(0.94);
+    }
+
+    .dialog {
+      animation: dialog-in 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes dialog-in {
+      0% { opacity: 0; transform: scale(0.84) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .path-draw {
+      stroke-dasharray: var(--path-len, 1200);
+      stroke-dashoffset: var(--path-len, 1200);
+      animation: draw-path 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes draw-path {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /*     /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(4, 15, 54, 0.76);
+    }
+    .modal[hidden] { display: none; }
+
+    .dialog {
+      width: min(440px, 100%);
+      padding: 24px 24px 22px;
+      border: 3px solid var(--ink);
+      border-radius: 26px;
+      background: #1746B8;
+      box-shadow: 0 10px 0 var(--ink);
+      text-align: center;
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .dialog-tag {
+      font: 600 0.72rem var(--f-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--sun);
+      background: var(--ink);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .close {
+      border: 0;
+      background: transparent;
+      color: var(--white);
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .dialog-silhouette {
+      width: 108px;
+      height: 108px;
+      margin: 4px auto 12px;
+      display: grid;
+      place-items: center;
+    }
+    .dialog-silhouette svg {
+      width: 96px;
+      height: 96px;
+      fill: var(--sun);
+      stroke: var(--ink);
+      stroke-width: 4;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 6px 0 var(--ink));
+    }
+
+    .dialog h3 {
+      margin: 0 0 6px;
+      font: 800 1.55rem/1.1 var(--f-display);
+    }
+
+    .dialog p {
+      margin: 0 0 16px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.88rem;
+    }
+
+    .dialog-stats {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 20px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(11, 27, 77, 0.38);
+      font: 600 0.8rem var(--f-mono);
+    }
+    .dialog-stats strong { color: var(--sun); }
+
+    .dialog-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 20px;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      background: var(--sun);
+      color: var(--ink);
+      font: 800 1rem var(--f-display);
+      box-shadow: 0 5px 0 var(--ink);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); }
+    .btn-primary:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 18px;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      font: 700 0.86rem var(--f-display);
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.22); }
+
+    @media (max-width: 720px) {
+      .top { justify-content: center; text-align: center; }
+      .hud { justify-content: center; }
+      .board-foot { flex-direction: column; text-align: center; }
+      .legend { justify-content: center; }
+    }
+
+    @media (max-width: 420px) {
+      .wrap { padding: 14px 12px 28px; }
+      .pill { padding: 6px 11px; font-size: 0.72rem; }
+      .btn-toggle { padding: 6px 11px; font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="./mysterymap-accueil.html">
+        <img class="logo" src="./logo.png" alt="MysteryMap" onerror="this.style.display='none'">
+        <div>
+          <h1>Mystery<span>Map</span></h1>
+          <p class="tagline">Mode Plateau · Tour d'Europe</p>
+        </div>
+      </a>
+
+      <div class="hud">
+        <div class="pill">Pays : <strong id="hud-unlocked">1/8</strong></div>
+        <div class="pill">Étoiles : <strong id="hud-stars">0/24</strong> ⭐</div>
+        <button class="btn-toggle" id="btn-sound-toggle" type="button" aria-pressed="true" title="Activer/couper les sons">🔊 Sons</button>
+        <button class="btn-toggle" id="btn-view-toggle" type="button">🗺️ Vue globale</button>
+        <a class="btn-ghost" href="./mysterymap-accueil.html">← Accueil</a>
+      </div>
+    </header>
+
+    <section class="board-head">
+      <p class="eyebrow">Progression · Niveaux</p>
+      <h2>Débloque chaque pays !</h2>
+    </section>
+
+    <div class="board-stage" id="board-stage">
+      <div class="board-camera" id="board-camera">
+        <main class="board" id="board">
+          <svg class="paths-svg" id="paths-svg" viewBox="0 0 1000 625"></svg>
+          <div class="nodes" id="nodes"></div>
+          <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+        </main>
+      </div>
+    </div>
+
+    <div class="board-foot">
+      <div class="legend">
+        <span><i class="dot done"></i> Complété</span>
+        <span><i class="dot current"></i> Pays actuel</span>
+        <span><i class="dot locked"></i> Verrouillé</span>
+      </div>
+      <button class="btn-ghost" id="reset-progress" type="button">Réinitialiser la progression</button>
+    </div>
+  </div>
+
+  <!-- Modal Pays -->
+  <div class="modal" id="country-modal" hidden>
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="dialog-head">
+        <span class="dialog-tag" id="modal-level">Niveau 1</span>
+        <button class="close" id="close-modal" type="button" aria-label="Fermer">×</button>
+      </div>
+      <div class="dialog-silhouette" id="modal-icon"></div>
+      <h3 id="modal-title">France</h3>
+      <p id="modal-desc">96 départements · 60 thèmes OpenStreetMap</p>
+      <div class="dialog-stats">
+        <span>Étoiles : <strong id="modal-stars">0/3</strong></span>
+        <span>Record : <strong id="modal-score">0 pts</strong></span>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn-primary" id="btn-play" type="button">Jouer ce pays →</button>
+        <button class="btn-secondary" id="btn-simulate" type="button">Simuler une victoire (+débloquer suivant)</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BOARD_W = 1000;
+    const BOARD_H = 625;
+
+    /* Parcours UNIQUE (toujours le même, quelle que soit la taille d'écran) */
+    const COUNTRIES = [
+      {
+        id: 'fr', name: 'France', level: 1, x: 16, y: 72,
+        desc: '96 départements · 60 thèmes OpenStreetMap',
+        svg: '<path d="M51 8 L66 15 L81 26 L75 39 L84 53 L74 68 L69 83 L55 88 L42 81 L28 84 L19 69 L25 53 L14 40 L26 28 L39 22 Z"/>'
+      },
+      {
+        id: 'be', name: 'Belgique', level: 2, x: 28, y: 40,
+        desc: '10 provinces · Cartes urbaines & patrimoine',
+        svg: '<path d="M18 38 L39 22 L66 25 L82 40 L74 65 L52 78 L30 68 L14 54 Z"/>'
+      },
+      {
+        id: 'de', name: 'Allemagne', level: 3, x: 44, y: 24,
+        desc: '16 Länder · Infrastructures & nature',
+        svg: '<path d="M35 8 L62 12 L73 28 L79 52 L67 74 L72 90 L48 88 L30 82 L21 63 L27 38 Z"/>'
+      },
+      {
+        id: 'ch', name: 'Suisse', level: 4, x: 56, y: 54,
+        desc: '26 cantons · Relief, lacs & sommets',
+        svg: '<path d="M12 50 L28 28 L55 24 L82 32 L89 52 L74 72 L46 76 L20 66 Z"/>'
+      },
+      {
+        id: 'it', name: 'Italie', level: 5, x: 70, y: 78,
+        desc: '20 régions · Histoire & littoraux',
+        svg: '<path d="M24 10 L48 12 L52 28 L66 48 L78 66 L85 78 L72 86 L62 72 L50 56 L38 40 L28 26 Z M60 88 L72 92 L65 96 Z"/>'
+      },
+      {
+        id: 'es', name: 'Espagne', level: 6, x: 84, y: 54,
+        desc: '17 communautés · Villes & climat',
+        svg: '<path d="M14 26 L44 18 L76 22 L88 38 L78 66 L54 84 L26 80 L12 62 L18 44 Z"/>'
+      },
+      {
+        id: 'pt', name: 'Portugal', level: 7, x: 85, y: 22,
+        desc: '18 districts · Côte atlantique & culture',
+        svg: '<path d="M38 10 L62 14 L68 42 L60 72 L54 90 L32 88 L28 60 L32 32 Z"/>'
+      },
+      {
+        id: 'gb', name: 'Royaume-Uni', level: 8, x: 64, y: 18,
+        desc: '4 nations · Finale du Tour d’Europe',
+        svg: '<path d="M46 8 L60 16 L56 36 L68 58 L76 78 L58 88 L36 86 L28 70 L36 52 L32 28 Z M20 50 L28 52 L26 64 L18 62 Z"/>'
+      }
+    ];
+
+    const STORAGE_KEY = 'mysterymap-board-progress';
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { unlockedCount: 1, stars: {}, scores: {} };
+    }
+
+    function saveProgress(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    /* Synthétiseur Web Audio (aucun fichier externe requis) */
+    const SFX = (() => {
+      let ctx = null;
+      let enabled = true;
+      try {
+        const saved = localStorage.getItem('mysterymap-board-sound');
+        if (saved === '0') enabled = false;
+      } catch (e) {}
+
+      function ensureCtx() {
+        if (!enabled) return null;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function tone(freq, type, duration, delay = 0, gainPeak = 0.12, endFreq = null) {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          try { localStorage.setItem('mysterymap-board-sound', enabled ? '1' : '0'); } catch (e) {}
+          if (enabled) this.pop();
+          return enabled;
+        },
+        pop() {
+          tone(520, 'triangle', 0.09, 0, 0.11, 760);
+        },
+        close() {
+          tone(420, 'sine', 0.08, 0, 0.08, 250);
+        },
+        whoosh() {
+          tone(210, 'sine', 0.22, 0, 0.09, 540);
+        },
+        launch() {
+          tone(440, 'triangle', 0.1, 0, 0.12);
+          tone(554.37, 'triangle', 0.1, 0.07, 0.12);
+          tone(659.25, 'triangle', 0.14, 0.14, 0.13);
+          tone(880, 'sine', 0.28, 0.22, 0.14);
+        },
+        unlock() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => tone(n, 'triangle', 0.18, i * 0.085, 0.14));
+          tone(1318.5, 'sine', 0.36, 0.36, 0.11);
+        },
+        reset() {
+          tone(330, 'sawtooth', 0.12, 0, 0.06, 220);
+          tone(220, 'sawtooth', 0.16, 0.1, 0.05, 130);
+        }
+      };
+    })();
+
+    function syncSoundBtn() {
+      const btn = document.getElementById('btn-sound-toggle');
+      if (!btn) return;
+      const on = SFX.isEnabled();
+      btn.textContent = on ? '🔊 Sons' : '🔇 Muet';
+      btn.setAttribute('aria-pressed', String(on));
+      btn.classList.toggle('btn-sound-off', !on);
+    }
+
+    function spawnFx(xPct, yPct, text = '') {
+      const layer = document.getElementById('fx-layer');
+      if (!layer) return;
+      const x = (xPct / 100) * BOARD_W;
+      const y = (yPct / 100) * BOARD_H;
+
+      const ring = document.createElement('div');
+      ring.className = 'fx-ring';
+      ring.style.left = x + 'px';
+      ring.style.top = y + 'px';
+      layer.appendChild(ring);
+
+      const colors = ['', 'white', 'blue'];
+      for (let i = 0; i < 14; i++) {
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.25;
+        const dist = 48 + Math.random() * 58;
+        const dot = document.createElement('div');
+        dot.className = 'fx-particle ' + colors[i % colors.length];
+        dot.style.left = x + 'px';
+        dot.style.top = y + 'px';
+        dot.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        dot.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+        dot.style.animationDelay = (Math.random() * 0.08) + 's';
+        layer.appendChild(dot);
+      }
+
+      if (text) {
+        const toast = document.createElement('div');
+        toast.className = 'fx-toast';
+        toast.textContent = text;
+        toast.style.left = x + 'px';
+        toast.style.top = (y - 36) + 'px';
+        layer.appendChild(toast);
+      }
+
+      setTimeout(() => { layer.innerHTML = ''; }, 1350);
+    }
+
+    let lastUnlockedCountryId = null;
+    let animatePathFromIdx = -1;
+    let progress = loadProgress();
+    let selectedCountry = null;
+    let cameraMode = 'auto'; // 'auto' (zoom sur mobile / vue globale desktop) | 'focus' | 'overview'
+
+    function getCurrentIndex() {
+      return Math.min(progress.unlockedCount - 1, COUNTRIES.length - 1);
+    }
+
+    function isFocusActive() {
+      if (cameraMode === 'focus') return true;
+      if (cameraMode === 'overview') return false;
+      return window.innerWidth <= 860; // Auto-zoom sur le pays en cours sur mobile/petit écran
+    }
+
+    function updateCamera() {
+      const stage = document.getElementById('board-stage');
+      const cam = document.getElementById('board-camera');
+      const toggleBtn = document.getElementById('btn-view-toggle');
+      const sw = stage.clientWidth;
+      const sh = stage.clientHeight;
+
+      const focus = isFocusActive();
+      toggleBtn.textContent = focus ? '🗺️ Vue globale' : '🎯 Centrer niveau';
+
+      if (focus) {
+        const curr = COUNTRIES[getCurrentIndex()];
+        // Zoom confortable qui garde toujours le pays en cours + ses voisins visibles
+        const scale = Math.max(0.75, Math.min(1.15, sw / 480));
+        const cx = (curr.x / 100) * BOARD_W;
+        const cy = (curr.y / 100) * BOARD_H;
+        const dx = (BOARD_W / 2 - cx) * scale;
+        const dy = (BOARD_H / 2 - cy) * scale * 0.85;
+        cam.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+      } else {
+        // Vue globale : adapte exactement le plateau 1000x625 à la fenêtre
+        const fitW = (sw - 24) / BOARD_W;
+        const fitH = (sh - 24) / BOARD_H;
+        const scale = Math.min(1, fitW, fitH);
+        cam.style.transform = `translate(0px, 0px) scale(${scale})`;
+      }
+    }
+
+    function buildSmoothPath(points) {
+      if (points.length < 2) return '';
+      let d = `M ${points[0].x} ${points[0].y}`;
+      for (let i = 1; i < points.length; i++) {
+        const prev = points[i - 1];
+        const curr = points[i];
+        const cx = (prev.x + curr.x) / 2;
+        d += ` C ${cx} ${prev.y}, ${cx} ${curr.y}, ${curr.x} ${curr.y}`;
+      }
+      return d;
+    }
+
+    function renderBoard() {
+      const svg = document.getElementById('paths-svg');
+      const nodesEl = document.getElementById('nodes');
+
+      const pts = COUNTRIES.map(c => ({
+        x: (c.x / 100) * BOARD_W,
+        y: (c.y / 100) * BOARD_H
+      }));
+      const fullPathD = buildSmoothPath(pts);
+
+      const doneCount = Math.min(progress.unlockedCount, COUNTRIES.length);
+      const donePts = pts.slice(0, doneCount);
+      const donePathD = donePts.length >= 2 ? buildSmoothPath(donePts) : '';
+
+      svg.innerHTML = `
+        <path class="path-shadow" d="${fullPathD}" />
+        <path class="path-track" d="${fullPathD}" />
+        ${donePathD ? `<path class="path-done" id="path-done" d="${donePathD}" />` : ''}
+      `;
+      if (animatePathFromIdx >= 0 && donePathD) {
+        const doneEl = document.getElementById('path-done');
+        if (doneEl) {
+          const len = Math.ceil(doneEl.getTotalLength() || 1200);
+          doneEl.style.setProperty('--path-len', len + 'px');
+          doneEl.classList.add('path-draw');
+        }
+        animatePathFromIdx = -1;
+      }
+
+      nodesEl.innerHTML = '';
+      COUNTRIES.forEach((c, idx) => {
+        const isUnlocked = idx < progress.unlockedCount;
+        const isDone = (progress.stars[c.id] || 0) > 0;
+        const isCurrent = isUnlocked && !isDone && idx === progress.unlockedCount - 1;
+        const starsCount = progress.stars[c.id] || 0;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'node ' + (isDone ? 'done' : isCurrent ? 'current' : isUnlocked ? 'done' : 'locked') + (c.id === lastUnlockedCountryId ? ' just-unlocked' : '');
+        btn.style.left = c.x + '%';
+        btn.style.top = c.y + '%';
+        btn.disabled = !isUnlocked;
+        btn.setAttribute('aria-label', isUnlocked ? `${c.name} (Niveau ${c.level})` : `Pays verrouillé (Niveau ${c.level})`);
+
+        const displayName = isUnlocked ? c.name : '???';
+        const starsStr = isUnlocked
+          ? '⭐'.repeat(starsCount) + '☆'.repeat(3 - starsCount)
+          : '';
+
+        btn.innerHTML = `
+          <div class="node-shape">
+            <span class="lvl-badge">${c.level}</span>
+            ${isCurrent ? '<span class="pin-bounce" aria-hidden="true"></span>' : ''}
+            <svg class="country-svg" viewBox="0 0 100 100" aria-hidden="true">${c.svg}</svg>
+            ${!isUnlocked ? '<span class="lock-icon" aria-hidden="true">🔒</span>' : ''}
+          </div>
+          <span class="node-label">${displayName}</span>
+          <span class="stars" aria-hidden="true">${starsStr}</span>
+        `;
+
+        if (isUnlocked) {
+          btn.addEventListener('click', () => openModal(c));
+        }
+        nodesEl.appendChild(btn);
+      });
+
+      const totalStars = Object.values(progress.stars).reduce((a, b) => a + b, 0);
+      document.getElementById('hud-unlocked').textContent = `${Math.min(progress.unlockedCount, COUNTRIES.length)}/${COUNTRIES.length}`;
+      document.getElementById('hud-stars').textContent = `${totalStars}/${COUNTRIES.length * 3}`;
+
+      updateCamera();
+    }
+
+    document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+      SFX.toggle();
+      syncSoundBtn();
+    });
+
+    document.getElementById('btn-view-toggle').addEventListener('click', () => {
+      SFX.whoosh();
+      cameraMode = isFocusActive() ? 'overview' : 'focus';
+      updateCamera();
+    });
+
+    const modal = document.getElementById('country-modal');
+
+    function openModal(country) {
+      SFX.pop();
+      selectedCountry = country;
+      document.getElementById('modal-level').textContent = `Niveau ${country.level}`;
+      document.getElementById('modal-title').textContent = country.name;
+      document.getElementById('modal-desc').textContent = country.desc;
+      document.getElementById('modal-icon').innerHTML = `<svg viewBox="0 0 100 100">${country.svg}</svg>`;
+      document.getElementById('modal-stars').textContent = `${progress.stars[country.id] || 0}/3`;
+      document.getElementById('modal-score').textContent = `${progress.scores[country.id] || 0} pts`;
+      modal.hidden = false;
+      document.getElementById('btn-play').focus();
+    }
+
+    function closeModal() {
+      if (!modal.hidden) SFX.close();
+      modal.hidden = true;
+      selectedCountry = null;
+    }
+
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (!selectedCountry) return;
+      SFX.launch();
+      const detail = { country: selectedCountry.id, name: selectedCountry.name, level: selectedCountry.level };
+      window.dispatchEvent(new CustomEvent('mysterymap:start-country', { detail }));
+      alert(`Lancement du niveau ${selectedCountry.level} : ${selectedCountry.name} !\n(Événement "mysterymap:start-country" envoyé)`);
+    });
+
+    document.getElementById('btn-simulate').addEventListener('click', () => {
+      if (!selectedCountry) return;
+      const idx = COUNTRIES.findIndex(c => c.id === selectedCountry.id);
+      progress.stars[selectedCountry.id] = 3;
+      progress.scores[selectedCountry.id] = Math.max(progress.scores[selectedCountry.id] || 0, 500);
+      const unlockedNext = idx + 1 < COUNTRIES.length && idx + 2 > progress.unlockedCount;
+      if (unlockedNext) {
+        progress.unlockedCount = idx + 2;
+        const nextCountry = COUNTRIES[idx + 1];
+        lastUnlockedCountryId = nextCountry.id;
+        animatePathFromIdx = idx;
+        SFX.unlock();
+        spawnFx(nextCountry.x, nextCountry.y, `🔓 ${nextCountry.name} !`);
+      } else {
+        SFX.unlock();
+        spawnFx(selectedCountry.x, selectedCountry.y, '⭐⭐⭐ +500');
+      }
+      saveProgress(progress);
+      syncSoundBtn();
+    renderBoard();
+      closeModal();
+      setTimeout(() => { lastUnlockedCountryId = null; }, 900);
+    });
+
+    document.getElementById('reset-progress').addEventListener('click', () => {
+      if (confirm('Réinitialiser toute la progression du plateau ?')) {
+        SFX.reset();
+        progress = { unlockedCount: 1, stars: {}, scores: {} };
+        saveProgress(progress);
+        renderBoard();
+      }
+    });
+
+    window.addEventListener('resize', updateCamera);
+    renderBoard();
+  </script>
+</body>
+</html>
